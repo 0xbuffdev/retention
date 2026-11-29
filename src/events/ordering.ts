@@ -10,7 +10,10 @@ export function compareSequence(left: ReviewEvent, right: ReviewEvent): number {
 
 type EffectiveObservation = Pick<ReviewEvent, "atMs" | "sequence" | "eventId">;
 
-export function compareObservations(left: EffectiveObservation, right: EffectiveObservation): number {
+export function compareObservations(
+  left: EffectiveObservation,
+  right: EffectiveObservation,
+): number {
   return (
     compareNumber(left.atMs, right.atMs) ||
     compareNumber(left.sequence, right.sequence) ||
