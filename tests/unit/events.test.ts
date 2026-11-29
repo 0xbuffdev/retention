@@ -253,7 +253,12 @@ describe("validateEvents", () => {
     });
 
     const wide = { ...practice, eventId: "a".repeat(128), sessionId: "b".repeat(128) };
-    expect(validateEvents("scope", Array.from({ length: 20_000 }, () => wide))).toEqual({
+    expect(
+      validateEvents(
+        "scope",
+        Array.from({ length: 20_000 }, () => wide),
+      ),
+    ).toEqual({
       ok: false,
       errors: [{ code: "RESOURCE_LIMIT_EXCEEDED", field: "events", limit: 4_000_000 }],
     });
