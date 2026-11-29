@@ -20,7 +20,11 @@ export type ReconciledHistory = {
 };
 
 /** Internal full-history reconciliation. No policy, projection or admission decision is produced. */
-export function reconcile(scopeId: unknown, input: unknown, nowMs: unknown): Result<ReconciledHistory> {
+export function reconcile(
+  scopeId: unknown,
+  input: unknown,
+  nowMs: unknown,
+): Result<ReconciledHistory> {
   if (!identifier(scopeId)) {
     return failure("INVALID_EVENT", "scopeId");
   }
