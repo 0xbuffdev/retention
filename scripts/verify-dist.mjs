@@ -7,7 +7,7 @@ const entry = manifest.exports["."];
 if (entry.types !== "./dist/index.d.ts" || entry.import !== "./dist/index.js") {
   throw new Error("Unexpected root export map.");
 }
-const expected = ["index.d.ts", "index.js", "index.js.map"];
+const expected = ["index.d.ts", "index.js"];
 const actual = readdirSync("dist").sort();
 if (actual.join() !== expected.join()) {
   throw new Error(`Unexpected distribution files: ${actual.join(", ")}`);

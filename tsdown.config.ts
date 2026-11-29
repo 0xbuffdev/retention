@@ -8,7 +8,7 @@ export default defineConfig({
   target: "es2022",
   fixedExtension: false,
   clean: true,
-  sourcemap: true,
+  sourcemap: false,
   dts: { sourcemap: false },
   tsconfig: "./tsconfig.build.json",
 });

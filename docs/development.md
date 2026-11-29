@@ -22,6 +22,6 @@ pnpm check
 
 CI runs the same commands on Ubuntu and Windows. The initial test checks that the entry point exports no unimplemented operations. Update its expected export list as approved operations are implemented; do not remove the boundary test.
 
-The source build targets ES2022, with no Node ambient types or DOM APIs. Test and build tools may use Node APIs. The root export map must match emitted files. Do not edit generated distribution files.
+The source build targets ES2022, with no Node ambient types or DOM APIs. Test and build tools may use Node APIs. The root export map must match emitted files. The build emits only ESM and declarations, without source maps. Do not edit generated distribution files.
 
 Release-candidate work includes exact archive verification, independent browser and Node consumers, and security and source-rights checks. Passing foundation checks does not establish runtime support or release readiness.
