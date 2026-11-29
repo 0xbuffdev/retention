@@ -1,3 +1,4 @@
+import type { ReviewEvent } from "../contracts/events";
 import type { Policy } from "../contracts/policies";
 
 type JsonValue =
@@ -26,4 +27,8 @@ export function canonicalJson(value: JsonValue): string {
 
 export function policyIdentity(policy: Policy): string {
   return canonicalJson(policy);
+}
+
+export function eventIdentity(event: ReviewEvent): string {
+  return canonicalJson(event);
 }

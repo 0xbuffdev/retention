@@ -3,6 +3,6 @@ import * as retention from "../../src/index";
 
 describe("public entry point", () => {
   it("exports only implemented operations", () => {
-    expect(Object.keys(retention)).toEqual(["validatePolicy"]);
+    expect(Object.keys(retention)).toEqual(["validateEvents", "validatePolicy"]);
   });
 });
