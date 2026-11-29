@@ -1,28 +1,51 @@
 # Architecture
 
-Retention is a standalone review-scheduling engine. The engine takes an explicit policy, clock and bounded history for one scope and returns advisory projections without side effects. Consumers own admission, persistence, authorization and official decisions.
+Retention calculates review projections from a policy, a clock and a bounded history for one scope. Its seven public operations are described in the [API guide](api.md). The package root also exports TypeScript contracts. Internal modules are not public entry points.
 
-## Current layout
+```mermaid
+flowchart LR
+    H["History, policy, clock"] --> V["Validate"]
+    V --> R["Reconcile"]
+    R --> S["Practice schedule"]
+    R --> C["Optional readiness"]
+    S --> P["Review result"]
+    C --> P
+    P --> D["Due ranking"]
+    P --> E["Explanation"]
+```
 
-- `src/index.ts`: explicit validation, replay, readiness, ranking and explanation operations and contract types.
-- `src/contracts/` and `src/errors.ts`: versioned policy and event shapes and result envelopes.
-- `src/validation/`: bounded own-data shape checks, scheduling and eligibility policy validation, and scoped event validation.
-- `src/time/`: checked elapsed days and explicit calendar segments, without runtime timezone data.
-- `src/events/`: canonical identity, ordering, indexed correction chains and deletion resolution.
-- `src/replay/`: full-history reconciliation, canonical watermark, public rebuild, advance and readiness orchestration.
-- `src/scheduling/`: practice transitions and interval arithmetic.
-- `src/priority/`: due selection, bounded features, relation graph checks and deterministic ranking.
-- `src/explanation/`: fixed reason codes and lifecycle explanations.
-- `src/readiness/`: internal eligible-only qualification and candidate streak aggregation.
-- `tests/unit/` and `tests/fixtures/`: policy, time, event, lifecycle, qualification, identity and export-boundary tests.
-- `scripts/`: architecture, distribution and independent packed-consumer checks.
-- `tests/consumer/`: independent package consumer fixtures compiled against the installed archive.
-- Root configuration and CI: strict TypeScript, Vitest, tsdown, Biome and frozen pnpm dependencies.
+Reconciliation validates event identities, applies controls in durable sequence order and sorts surviving observations for replay. The scheduling layer computes due dates and support recommendations. Candidate readiness uses only surviving credited evidence and the optional eligibility policy. Ranking checks a compatible current projection; explanation reads reason codes without rerunning the scheduler.
 
-## Replay and projection layers
+## Module boundaries
 
-The internal replay layer validates and reconciles events. Public orchestration calculates practice schedules and eligible-only readiness separately from that result. Due ranking consumes compatible projections. Time arithmetic consumes explicit calendar rules or elapsed milliseconds. Explanations are structured and do not run the scheduler.
+| Module                               | Responsibility                                            |
+| ------------------------------------ | --------------------------------------------------------- |
+| `src/index.ts`                       | Explicit public exports                                   |
+| `src/contracts/` and `src/errors.ts` | Versioned data shapes and safe diagnostics                |
+| `src/validation/`                    | Closed schemas, input bounds and compatibility checks     |
+| `src/time/`                          | Checked elapsed and local-calendar arithmetic             |
+| `src/events/`                        | Canonical identity, ordering and lifecycle resolution     |
+| `src/replay/`                        | Reconciliation, watermark and public replay orchestration |
+| `src/scheduling/`                    | Practice transitions and interval arithmetic              |
+| `src/readiness/`                     | Eligible-only qualification and streak aggregation        |
+| `src/priority/`                      | Relation validation and deterministic due ranking         |
+| `src/explanation/`                   | Fixed reason codes and lifecycle explanations             |
 
-Keep lower layers independent of public orchestration and the root entry. No runtime dependencies, hidden clocks, randomness, locale services, network or filesystem. Do not add empty directories or speculative exports.
+The core is synchronous and does not mutate caller inputs. Lower layers do not import public orchestration or the root entry. Time arithmetic uses the supplied clock and calendar profile, without reading the environment or system timezone data. The runtime has no external dependencies, filesystem or network access.
 
-The [canonical architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md), [specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) and [tickets](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) contain the target layout and contract; these planning documents may require organization access. Policy, time, event validation, reconciliation, scheduling, candidate aggregation, public replay, explanations and due ranking are implemented.
+## Data and authority
+
+```mermaid
+flowchart LR
+    H["Host history"] --> R["Reconcile"]
+    R --> P["Practice and credited observations"]
+    R --> E["Credited evidence"]
+    P --> S["Practice projection"]
+    E --> C["Candidate projection"]
+```
+
+Practice and admitted evidence both influence the practice schedule. Only credited observations can satisfy the eligibility policy. A candidate result is advisory. The host authenticates evidence and scope, maintains complete history, handles storage and physical erasure, rejects stale generations and makes official decisions.
+
+## Integration
+
+Use the [integration guide](integration.md) to connect Retention to an application. See [events](events.md), [policies](policies.md), [replay](replay.md) and [due ranking](priority.md) for the behavior of each operation. The [development guide](development.md) covers the test suites, build and architecture checks.

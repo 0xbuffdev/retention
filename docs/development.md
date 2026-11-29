@@ -1,6 +1,6 @@
 # Development
 
-Use Node.js 24+ and pnpm 11.2.2, as pinned in the package manifest. All five development dependencies stay outside the runtime package.
+Use Node.js 24 or later, pnpm 11.2.2 and the locked TypeScript toolchain. Runtime dependencies must remain empty. From a clean clone:
 
 ```sh
 corepack enable
@@ -18,12 +18,15 @@ pnpm check
 | `pnpm test:watch`         | Watch tests during development.                              |
 | `pnpm build`              | Build ESM and declarations and verify distribution.          |
 | `pnpm verify:dist`        | Check existing distribution and root exports.                |
+| `pnpm verify:package`     | Check the archive and independent installed consumers.       |
 | `pnpm check`              | Run quality checks, build and packed consumer verification.  |
 
-CI runs the same commands on Ubuntu and Windows. The export-boundary test checks that the entry point exposes only implemented operations. Update its expected export list as approved operations are implemented; do not remove the boundary test.
+The quality workflow runs on Ubuntu and Windows. The export-boundary test checks that the entry point exposes only implemented operations. Update the expected export list when maintainers approve an API change. Keep the boundary test.
 
-The source build targets ES2022, with no Node ambient types or DOM APIs. Test and build tools may use Node APIs. The root export map must match emitted files. The build emits only ESM and declarations, without source maps. Do not edit generated distribution files.
+The source build targets ES2022 without Node ambient types or DOM APIs. Test and build tools may use Node APIs. The build emits ESM and declarations without source maps. Keep the export map in sync with those files and do not edit generated output.
 
-The build targets ES2022. CI checks Node.js 24 on Ubuntu and Windows, and runs a packed consumer in the installed Chromium browser on Ubuntu. See exact run evidence for browser versions; older Chromium, Firefox and Safari versions have not been established by these checks.
+## Installed-package checks
 
-Run `pnpm verify:package` after building to verify the exact tarball and independent offline Node/TypeScript consumer. Set `RETENTION_BROWSER` to a Chromium executable on Linux to exercise the browser consumer too. See [release policy](releasing.md) for evidence and approval gates.
+The verifier checks the archive inventory and digest, installs the package offline in a temporary project, compiles a TypeScript consumer and the README quick start, and runs both against the installed package. The Ubuntu CI job also exercises the installed library in Chromium. Consult the release evidence for the tested browser version; older Chromium versions, Firefox and Safari have not been verified by these checks.
+
+Run `pnpm verify:package` after building to verify the exact tarball and independent offline Node/TypeScript consumer. Set `RETENTION_BROWSER` to a Chromium executable on Linux to exercise the browser consumer too. See the [release policy](releasing.md) for release verification and [contributing](../CONTRIBUTING.md) for proposed changes.

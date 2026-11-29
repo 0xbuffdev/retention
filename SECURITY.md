@@ -4,13 +4,13 @@ Report vulnerabilities involving malformed event or policy acceptance, cross-sco
 
 ## Supported versions
 
-Retention has no published release yet. Maintainers prioritize reproducible reports against the current source. No fixed response time, backport schedule or bug bounty is promised.
+Maintainers prioritize reproducible reports against the latest published version and current source. See [releases](https://github.com/0xbuffdev/retention/releases) for published versions. There is no fixed response time, backport schedule or bug bounty.
 
 ## Reporting a vulnerability
 
 Use GitHub's [private vulnerability reporting](https://github.com/0xbuffdev/retention/security/advisories/new) if enabled. Otherwise, open a non-sensitive issue requesting a confidential reporting route. Do not publish exploit details, credentials, learner records or protected evidence.
 
-Include the affected commit or version, a minimal synthetic reproduction, what you expected to happen, what happened and the impact. Allow maintainers to investigate before disclosing details publicly.
+Include the affected version or commit, a minimal synthetic reproduction, the expected and observed behavior, and the impact. Allow maintainers to investigate before disclosing details publicly.
 
 ## Integration responsibilities
 

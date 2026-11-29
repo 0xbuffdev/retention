@@ -1,8 +1,10 @@
 # Changelog
 
-Notable changes to Retention are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the planned package uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+Notable changes to Retention are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the package uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+
+## [0.0.1] - 2026-11-29
 
 ### Added
 

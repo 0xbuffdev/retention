@@ -25,7 +25,22 @@ if (result.ok) {
 }
 ```
 
-All six version-one event variants are supported: practice, credited retrieval, correction, revocation, event deletion and scope deletion. Credited observations require complete evidence metadata. A correction contains replacement evidence; controls have no outer session or outcome. Scope deletion has an inclusive cutoff strictly before the control's sequence.
+## Event shapes
+
+Every event requires `schemaVersion: 1`, `kind`, `scopeId`, `eventId`, `sequence` and `atMs`. All variants except scope deletion also require `conceptId`.
+
+| Kind                           | Additional fields                                                                               |
+| ------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `practice_observation`         | `sessionId`, `outcome`; optional `fresh`, `hints`, `ladder`                                     |
+| `eligible_credited_retrieval`  | Credited evidence, `creditDecisionId`, `decisionVersion: 1`                                     |
+| `credited_decision_correction` | `supersedesDecisionId`, `replacementDecisionId`, `decisionVersion`, `replacement`, `reasonCode` |
+| `credited_decision_revocation` | `supersedesDecisionId`, `reasonCode`                                                            |
+| `review_event_deletion`        | `targetEventId`                                                                                 |
+| `review_scope_deletion`        | `throughSequence`                                                                               |
+
+Credited evidence requires `sessionId`, `outcome`, `fresh`, `hints`, `ladder` and `eligibilityPolicyVersion`. Practice outcomes are `pass`, `fail` or `not_observed`; credited outcomes are `pass` or `fail`. A correction carries its evidence in `replacement` and uses a decision version of at least 2. Lifecycle reconciliation checks the exact successor version. Controls have no outer session or outcome. Scope deletion has an inclusive cutoff strictly before the control's sequence.
+
+## Validation and limits
 
 The validator accepts plain inert JSON data with closed schemas. It copies records, normalizes negative zero and freezes the result, including replacement data. Identifiers are case-sensitive ASCII with at most 128 characters; reason codes are nonempty strings of at most 256 UTF-16 code units. Sequences are nonnegative safe integers, timestamps are bounded integer milliseconds, and hints and ladder values range from zero to 1000.
 
@@ -37,4 +52,4 @@ Validation does not resolve credit targets or correction chains, apply deletion 
 
 Neither validation nor reconciliation authenticates evidence or proves history completeness. The host certifies complete relevant history and owns evidence admission, durable sequencing, authorization, storage and physical erasure. Bound serialized inputs before materializing them; the validator is not a sandbox for proxies or hostile JavaScript.
 
-See the [review scheduling specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) for the complete contract.
+See [replay](replay.md) for lifecycle behavior and the [API guide](api.md) for the supported operations.
