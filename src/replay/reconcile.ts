@@ -12,6 +12,7 @@ import { historyWatermark } from "./watermark";
 export type ReconciledHistory = {
   readonly scopeId: string;
   readonly evaluatedAtMs: number;
+  readonly conceptIds: readonly string[];
   readonly observations: readonly ReconciledObservation[];
   readonly appliedEventIds: readonly string[];
   readonly controls: readonly ReviewControl[];
@@ -49,6 +50,7 @@ export function reconcile(
     return deletion;
   }
   const { rootEventIds, throughSequence } = deletion.value;
+  const conceptIds = new Set<string>();
   const observations: ReconciledObservation[] = [];
   const controls: ReviewControl[] = [];
 
@@ -63,6 +65,9 @@ export function reconcile(
   }
 
   for (const event of events) {
+    if ("conceptId" in event) {
+      conceptIds.add(event.conceptId);
+    }
     if (event.kind === "practice_observation") {
       append(event.eventId, event);
     } else if (event.kind !== "eligible_credited_retrieval") {
@@ -78,6 +83,7 @@ export function reconcile(
     Object.freeze({
       scopeId,
       evaluatedAtMs,
+      conceptIds: Object.freeze([...conceptIds].sort()),
       observations: Object.freeze(observations),
       appliedEventIds: Object.freeze(observations.map((event) => event.eventId)),
       controls: Object.freeze(controls),

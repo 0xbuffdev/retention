@@ -60,7 +60,7 @@ flowchart LR
 
 Identical duplicate events have no effect. Conflicting identities and invalid correction chains produce typed failures. A correction replaces the original observation and contributes no extra success. Deletion controls suppress affected history during replay; the application remains responsible for physical erasure and preventing obsolete histories from returning.
 
-Full replay is the reference calculation. The planned advance operation verifies the previous projection identity and complete event prefix before rebuilding. Policy changes require explicit replay.
+Full replay is the reference calculation. The advance operation verifies the previous projection identity and complete event prefix before rebuilding. Policy changes require explicit replay.
 
 ### Readiness and evidence
 
@@ -87,16 +87,16 @@ Retention cannot establish whether evidence is authentic. The application admits
 | `rebuildReview`     | Reconstruct review projections from complete history.                     |
 | `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |
 | `evaluateReadiness` | Calculate advisory readiness from reconciled eligible evidence.           |
-| `scheduleDue`       | Select and rank due concepts.                                             |
+| `scheduleDue`       | Planned: select and rank due concepts.                                             |
 | `explainReview`     | Return structured reasons for a recommendation.                           |
 
-The remaining public operations are planned. See [policy validation](docs/policies.md), [event validation](docs/events.md) and [internal reconciliation](docs/replay.md) for implemented behavior and limitations.
+Due ranking is the remaining planned public operation. See [policy validation](docs/policies.md), [event validation](docs/events.md) and [replay and readiness](docs/replay.md) for implemented behavior and limitations.
 
 The [review scheduling specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) defines the event schemas, policy fields, transition rules, resource limits and error behavior.
 
 ## Development
 
-The repository has an ESM package foundation with policy and event validation, internal time arithmetic, canonical history reconciliation and eligible-only qualification; scheduler and candidate aggregation are pending. Install Node.js 24+ and pnpm 11.2.2, then run:
+The repository has an ESM package foundation with policy and event validation, checked time arithmetic, canonical history reconciliation, practice scheduling and eligible-only readiness; due ranking is pending. Install Node.js 24+ and pnpm 11.2.2, then run:
 
 ```sh
 corepack enable

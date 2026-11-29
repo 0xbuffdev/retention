@@ -19,7 +19,12 @@ for (const name of expected) {
 }
 const runtime = await import(pathToFileURL(resolve(entry.import)).href);
 if (
-  Object.keys(runtime).sort().join() !== "validateEvents,validatePolicy" ||
+  Object.keys(runtime).sort().join() !==
+    "advanceReview,evaluateReadiness,explainReview,rebuildReview,validateEvents,validatePolicy" ||
+  typeof runtime.advanceReview !== "function" ||
+  typeof runtime.evaluateReadiness !== "function" ||
+  typeof runtime.explainReview !== "function" ||
+  typeof runtime.rebuildReview !== "function" ||
   typeof runtime.validateEvents !== "function" ||
   typeof runtime.validatePolicy !== "function"
 ) {
@@ -74,5 +79,20 @@ const events = runtime.validateEvents("smoke", [
 ]);
 if (!events.ok || events.value.length !== 1 || events.value[0].kind !== "practice_observation") {
   throw new Error("Built event validation failed.");
+}
+const replay = runtime.rebuildReview(result.value, "smoke", events.value, 0);
+if (!replay.ok || replay.value.concepts[0]?.dueAtMs !== 259_200_000) {
+  throw new Error("Built replay failed.");
+}
+const advanced = runtime.advanceReview(result.value, "smoke", replay.value.identity, events.value, [], 0);
+if (!advanced.ok || JSON.stringify(advanced.value) !== JSON.stringify(replay.value)) {
+  throw new Error("Built advance failed.");
+}
+const candidate = runtime.evaluateReadiness(candidatePolicy.value, "smoke", "concept-1", events.value, 0);
+if (!candidate.ok || candidate.value?.readiness !== "unknown") {
+  throw new Error("Built readiness failed.");
+}
+if (!runtime.explainReview(replay.value).ok) {
+  throw new Error("Built explanation failed.");
 }
 console.log("Distribution exports and ESM import verified.");

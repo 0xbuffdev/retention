@@ -1,6 +1,6 @@
 # Policy validation
 
-`validatePolicy(input)` returns a discriminated result with a detached, immutable normalized policy or safe structured diagnostics. It does not schedule a review yet.
+`validatePolicy(input)` returns a discriminated result with a detached, immutable normalized policy or safe structured diagnostics. Use the normalized policy with the public replay operations.
 
 ```ts
 import { validatePolicy } from "@0xbuff/retention";
@@ -25,11 +25,11 @@ All scheduling fields are required. Interval order is preserved. Intervals, retr
 
 For `local_calendar_days`, include `scheduling.calendarProfile` with `zoneId`, `rulesVersion`, `coverageStartMs`, `coverageEndMs`, `initialOffsetMinutes` and `transitions`. Each transition has `atMs` and `offsetMinutes`. Coverage ends exclusively. Offsets are integer minutes in ±1440; transitions are strictly ordered and inside coverage. The caller supplies the rules; no system timezone data is consulted. The entire possible target window must be covered, including the shifted target when resolving a gap. Folds choose the earliest valid instant.
 
-Elapsed arithmetic uses exactly 86,400,000 milliseconds per day. Local arithmetic adds civil days to a local wall-time scalar before resolving the offset. Internal time helpers are not public APIs. Public replay, policy-change rebuild enforcement and ranking remain planned.
+Elapsed arithmetic uses exactly 86,400,000 milliseconds per day. Local arithmetic adds civil days to a local wall-time scalar before resolving the offset. Internal time helpers are not public APIs. Public replay enforces policy identity when advancing. Ranking remains planned.
 
 ## Optional eligibility
 
-Omit `eligibility` for practice-only use. To configure the planned separate advisory candidate projection, supply all of these fields alongside `scheduling`:
+Omit `eligibility` for practice-only use. To configure the separate advisory candidate projection, supply all of these fields alongside `scheduling`:
 
 ```ts
 const eligibility = {
@@ -47,7 +47,7 @@ const eligibility = {
 
 These values are illustrative, not defaults. Successes range from 1 to 1000, sessions from 1 to `minSuccesses`, span from zero to the largest safe integer in milliseconds, and hint and ladder thresholds from zero to 1000. The version is a bounded ASCII identifier. Freshness must be a boolean; both actions must be `reset` or `ignore`.
 
-The internal qualification step considers only surviving credited observations from reconciliation. A matching-version pass qualifies when freshness (if required), maximum hints and minimum ladder are satisfied. A matching-version failure uses `onFailure`; a version mismatch or nonqualifying pass uses `onNonqualifying`. Practice observations never enter this classification, even with equivalent metadata. Validation and qualification cannot authenticate a credited tag or model claim. The host must independently admit evidence before supplying a history. Streak, session and span aggregation and the public readiness operation are not implemented yet.
+The internal qualification step considers only surviving credited observations from reconciliation. A matching-version pass qualifies when freshness (if required), maximum hints and minimum ladder are satisfied. A matching-version failure uses `onFailure`; a version mismatch or nonqualifying pass uses `onNonqualifying`. Practice observations never enter this classification, even with equivalent metadata. Validation and qualification cannot authenticate a credited tag or model claim. The host must independently admit evidence before supplying a history. Streaks count qualifying successes and distinct sessions from the first qualifying instant; reset clears the entire streak. See [replay and readiness](replay.md).
 
 The validator accepts only the closed current schema, including dense ordinary arrays and own enumerable data properties. It does not invoke getters or support arbitrary executable objects and proxies.
 

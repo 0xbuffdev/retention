@@ -1,6 +1,6 @@
 # Event validation
 
-Use `validateEvents(scopeId, events)` to check a history before passing it to the scheduler once the public replay API is available. The scope is an opaque identifier supplied by the caller; it does not establish authorization.
+Use `validateEvents(scopeId, events)` to check a history before passing it to the scheduler. The scope is an opaque identifier supplied by the caller; it does not establish authorization.
 
 ```ts
 import { validateEvents } from "@0xbuff/retention";

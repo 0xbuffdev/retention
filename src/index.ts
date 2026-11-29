@@ -22,7 +22,25 @@ export type {
   PriorityWeights,
   SchedulingPolicy,
 } from "./contracts/policies";
+export type {
+  CandidateProjection,
+  CandidateReadiness,
+  ConceptExplanation,
+  ConceptProjection,
+  PracticeProjection,
+  PracticeReadiness,
+  ProjectionIdentity,
+  ReasonCode,
+  RecommendationKind,
+  ReviewExplanation,
+  ReviewReason,
+  ReviewResult,
+  ScheduleState,
+} from "./contracts/projections";
 export type { Diagnostic, ErrorCode, Result } from "./contracts/results";
 export type { AlgorithmVersion, SchemaVersion } from "./contracts/versions";
+export { advanceReview } from "./replay/advance";
+export { explainReview } from "./replay/explain";
+export { evaluateReadiness, rebuildReview } from "./replay/rebuild";
 export { validateEvents } from "./validation/events";
 export { validatePolicy } from "./validation/policies";
