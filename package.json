@@ -1,6 +1,6 @@
 {
   "name": "@0xbuff/retention",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Deterministic review scheduling for learning and long-term retention",
   "private": false,
   "license": "Apache-2.0",
@@ -40,7 +40,8 @@
     "check:architecture": "node scripts/check-architecture.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
     "check": "pnpm check:architecture && pnpm typecheck && pnpm check:style && pnpm test && pnpm build && pnpm verify:package",
-    "verify:package": "node scripts/verify-package.mjs"
+    "verify:package": "node scripts/verify-package.mjs",
+    "check:release-preflight": "bash tests/release-preflight.sh"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
