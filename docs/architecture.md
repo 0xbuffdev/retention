@@ -15,7 +15,8 @@ Retention is a standalone review-scheduling engine. The engine takes an explicit
 - `src/explanation/`: fixed reason codes and lifecycle explanations.
 - `src/readiness/`: internal eligible-only qualification and candidate streak aggregation.
 - `tests/unit/` and `tests/fixtures/`: policy, time, event, lifecycle, qualification, identity and export-boundary tests.
-- `scripts/`: architecture and distribution checks.
+- `scripts/`: architecture, distribution and independent packed-consumer checks.
+- `tests/consumer/`: independent package consumer fixtures compiled against the installed archive.
 - Root configuration and CI: strict TypeScript, Vitest, tsdown, Biome and frozen pnpm dependencies.
 
 ## Replay and projection layers

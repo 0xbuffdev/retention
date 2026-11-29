@@ -1,10 +1,70 @@
 # Retention
 
+[![CI](https://github.com/0xbuffdev/retention/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xbuffdev/retention/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/0xbuffdev/retention/blob/main/LICENSE)
+
 Retention is a review-scheduling engine for learning applications. It uses past learning observations and a review policy to decide what is due, when to revisit it and when to recommend further practice.
 
 Use it in a flashcard app, to revisit mathematical concepts or to reinforce programming skills. Retention works without a server, database, model provider or account. Applications retain ownership of their learning records and assessment decisions.
 
-> Status: in development. The design below describes the planned first release, `@0xbuff/retention@0.0.1`. Installation and usage instructions will accompany the implemented package.
+Retention has no runtime dependencies. The first release candidate is `@0xbuff/retention@0.0.1`. Registry publication is subject to maintainer approval.
+
+## Installation
+
+Use Node.js 24 or later and ESM. After publication, install from npm:
+
+```sh
+npm install @0xbuff/retention@0.0.1
+```
+
+Before publication, install the verified candidate tarball with `npm install /path/to/0xbuff-retention-0.0.1.tgz`.
+
+## Quick start
+
+Schedule a flashcard from a successful practice observation. Supply your own policy and clock; the example uses a fixed clock one day after the observation.
+
+```ts
+import { rebuildReview, scheduleDue, type Policy, type PracticeObservation } from "@0xbuff/retention";
+
+const day = 86_400_000;
+const policy: Policy = {
+  schemaVersion: 1,
+  algorithmVersion: "1",
+  policyId: "flashcards",
+  policyVersion: "v1",
+  scheduling: {
+    intervalsDays: [1, 3, 7],
+    retryDays: 1,
+    maintenanceDays: 30,
+    supportAfterMisses: 2,
+    longProbeAction: "restart",
+    dateArithmetic: "elapsed_milliseconds",
+  },
+};
+
+const event: PracticeObservation = {
+  schemaVersion: 1,
+  scopeId: "deck",
+  eventId: "review-1",
+  sequence: 0,
+  atMs: 0,
+  kind: "practice_observation",
+  conceptId: "binary-search",
+  sessionId: "session-1",
+  outcome: "pass",
+};
+
+const review = rebuildReview(policy, "deck", [event], day);
+if (!review.ok) {
+  throw new Error("Review failed");
+}
+const due = scheduleDue(policy, "deck", review.value, day);
+if (!due.ok || due.value[0]?.dueAtMs !== day) {
+  throw new Error("Expected a due review");
+}
+console.log(due.value);
+```
+
+The recommendation is due exactly one day after the observation. The application can present the queue without granting credit or changing the learner's official records.
 
 ## How it works
 
@@ -78,25 +138,29 @@ An eligibility policy might require three fresh successes in at least two sessio
 
 Retention cannot establish whether evidence is authentic. The application admits evidence and makes any official assessment or credit decision independently.
 
-## API status
+## API
 
 | Operation           | Purpose                                                                   |
 | ------------------- | ------------------------------------------------------------------------- |
-| `validatePolicy`    | Implemented: validate scheduling and optional eligibility policy.         |
-| `validateEvents`    | Implemented: validate scoped events and detect identity conflicts.        |
+| `validatePolicy`    | validate scheduling and optional eligibility policy.         |
+| `validateEvents`    | validate scoped events and detect identity conflicts.        |
 | `rebuildReview`     | Reconstruct review projections from complete history.                     |
 | `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |
 | `evaluateReadiness` | Calculate advisory readiness from reconciled eligible evidence.           |
 | `scheduleDue`       | Select and rank due concepts.                                             |
 | `explainReview`     | Return structured reasons for a recommendation.                           |
 
-See [due ranking](docs/priority.md), [policy validation](docs/policies.md), [event validation](docs/events.md) and [replay and readiness](docs/replay.md) for implemented behavior and limitations.
+See [due ranking](https://github.com/0xbuffdev/retention/blob/main/docs/priority.md), [policy validation](https://github.com/0xbuffdev/retention/blob/main/docs/policies.md), [event validation](https://github.com/0xbuffdev/retention/blob/main/docs/events.md) and [replay and readiness](https://github.com/0xbuffdev/retention/blob/main/docs/replay.md) for implemented behavior and limitations.
 
 The [review scheduling specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) defines the event schemas, policy fields, transition rules, resource limits and error behavior.
 
+## Documentation
+
+See the [documentation homepage](https://docs.0xbuff.com/docs/retention) and the repository guides for [API usage](https://github.com/0xbuffdev/retention/blob/main/docs/api.md), [integration](https://github.com/0xbuffdev/retention/blob/main/docs/integration.md) and [release verification](https://github.com/0xbuffdev/retention/blob/main/docs/releasing.md).
+
 ## Development
 
-The repository has an ESM package foundation with policy and event validation, checked time arithmetic, canonical history reconciliation, practice scheduling and eligible-only readiness and due ranking. Install Node.js 24+ and pnpm 11.2.2, then run:
+Install Node.js 24+ and pnpm 11.2.2, then run:
 
 ```sh
 corepack enable
@@ -104,7 +168,7 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-The check covers architecture, TypeScript, Biome, Vitest and distribution verification. See [development](docs/development.md), [contributing](CONTRIBUTING.md) and the [security policy](SECURITY.md).
+The check covers architecture, TypeScript, Biome, Vitest, distribution verification and independent offline package installation. CI also exercises the packed library in Chromium. See [development](https://github.com/0xbuffdev/retention/blob/main/docs/development.md), [contributing](https://github.com/0xbuffdev/retention/blob/main/CONTRIBUTING.md) and the [security policy](https://github.com/0xbuffdev/retention/blob/main/SECURITY.md).
 
 See the [source architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md) for the repository layout, module dependencies, build configuration and testing conventions. The [implementation tickets](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) track progress toward the first release, including independent Node.js and browser consumer checks.
 
@@ -112,4 +176,4 @@ To contribute before the first release, review the [architecture decision](https
 
 ## License
 
-Licensed under [Apache-2.0](LICENSE). See [source rights](docs/source-rights.md) for provenance and publication requirements.
+Licensed under [Apache-2.0](LICENSE). See [source rights](https://github.com/0xbuffdev/retention/blob/main/docs/source-rights.md) for provenance and publication requirements.
