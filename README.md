@@ -78,11 +78,11 @@ An eligibility policy might require three fresh successes in at least two sessio
 
 Retention cannot establish whether evidence is authentic. The application admits evidence and makes any official assessment or credit decision independently.
 
-## Planned API
+## API status
 
 | Operation           | Purpose                                                                   |
 | ------------------- | ------------------------------------------------------------------------- |
-| `validatePolicy`    | Validate and normalize a versioned policy.                                |
+| `validatePolicy`    | Implemented: validate and normalize a versioned scheduling policy.        |
 | `validateEvents`    | Validate event shape and scope.                                           |
 | `rebuildReview`     | Reconstruct review projections from complete history.                     |
 | `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |
@@ -90,11 +90,13 @@ Retention cannot establish whether evidence is authentic. The application admits
 | `scheduleDue`       | Select and rank due concepts.                                             |
 | `explainReview`     | Return structured reasons for a recommendation.                           |
 
+All other operations in the table are planned. See [policy validation](docs/policies.md) for the currently supported input and limitations.
+
 The [review scheduling specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) defines the event schemas, policy fields, transition rules, resource limits and error behavior.
 
 ## Development
 
-The repository has an ESM package foundation; scheduler implementation is pending. Install Node.js 24+ and pnpm 11.2.2, then run:
+The repository has an ESM package foundation with policy validation and internal time arithmetic; scheduler implementation is pending. Install Node.js 24+ and pnpm 11.2.2, then run:
 
 ```sh
 corepack enable

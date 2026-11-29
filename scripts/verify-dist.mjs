@@ -17,5 +17,28 @@ for (const name of expected) {
     throw new Error(`Expected a regular file: ${name}`);
   }
 }
-await import(pathToFileURL(resolve(entry.import)).href);
+const runtime = await import(pathToFileURL(resolve(entry.import)).href);
+if (
+  Object.keys(runtime).join() !== "validatePolicy" ||
+  typeof runtime.validatePolicy !== "function"
+) {
+  throw new Error("Unexpected runtime exports.");
+}
+const result = runtime.validatePolicy({
+  schemaVersion: 1,
+  algorithmVersion: "1",
+  policyId: "smoke",
+  policyVersion: "v1",
+  scheduling: {
+    intervalsDays: [3, 1],
+    retryDays: 1,
+    maintenanceDays: 30,
+    supportAfterMisses: 2,
+    longProbeAction: "support",
+    dateArithmetic: "elapsed_milliseconds",
+  },
+});
+if (!result.ok || result.value.scheduling.intervalsDays.join() !== "3,1") {
+  throw new Error("Built policy validation failed.");
+}
 console.log("Distribution exports and ESM import verified.");
