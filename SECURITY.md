@@ -10,7 +10,7 @@ Maintainers prioritize reproducible reports against the latest published version
 
 Use GitHub's [private vulnerability reporting](https://github.com/0xbuffdev/retention/security/advisories/new) if enabled. Otherwise, open a non-sensitive issue requesting a confidential reporting route. Do not publish exploit details, credentials, learner records or protected evidence.
 
-Include the affected commit or version, a minimal synthetic reproduction, what you expected to happen, what happened and the impact. Allow maintainers to investigate before disclosing details publicly.
+Include the affected version or commit, a minimal synthetic reproduction, the expected and observed behavior, and the impact. Allow maintainers to investigate before disclosing details publicly.
 
 ## Integration responsibilities
 

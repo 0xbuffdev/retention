@@ -1,6 +1,6 @@
 # Contributing
 
-Retention welcomes reproducible bug reports, documentation corrections and technical proposals. Discuss public contract or architecture changes before implementation. Follow the [security policy](SECURITY.md) for confidential reports.
+Retention welcomes reproducible bug reports, documentation corrections and technical proposals. Open an issue before changing a public contract or the architecture. Follow the [security policy](SECURITY.md) for confidential reports.
 
 ## Development
 
@@ -16,7 +16,7 @@ Use a focused branch and add reproducible positive, negative and boundary tests.
 
 ## Pull requests
 
-Explain the change and link the relevant issue or ticket. Record the requirements covered, tested commit, checks and anything you could not run. Use synthetic data and preserve the independent deterministic core. Contract changes require maintainer approval.
+Explain the change and link the relevant issue. Record the tested commit, checks and anything you could not run. Use synthetic learner data and keep private material out of public changes. Preserve the independent, deterministic core and its zero runtime dependencies. Contract changes require maintainer approval.
 
 ## Source rights
 
