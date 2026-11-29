@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import type { EligibleCreditedRetrieval, PracticeObservation } from "../../src/index";
+import type {
+  EligibleCreditedRetrieval,
+  PracticeObservation,
+  ReviewEvent,
+} from "../../src/index";
 import { advanceReview, evaluateReadiness, explainReview, rebuildReview } from "../../src/index";
 import { elapsedPolicy, localPolicy } from "../fixtures/policy";
 
@@ -328,6 +332,104 @@ describe("full replay, advance and explanations", () => {
     expect(explainReview({ ...deleted, lifecycleReasons: [{ code: "private-canary" }] }).ok).toBe(
       false,
     );
+  });
+
+  it("recomputes both projections after revocation, scope cutoff and late suppressed history", () => {
+    const input = withEligibility();
+    const now = 6 * day;
+    let events: ReviewEvent[] = [
+      credit(0, 0),
+      credit(2, day, "second"),
+      credit(4, 4 * day, "second"),
+      practice(5, 5 * day),
+    ];
+    let result = value(rebuildReview(input, scope, events, now));
+    function check(ids: string[], successes: number, state: string, qualifying: number, readiness: string) {
+      expect(result.appliedEventIds).toEqual(ids);
+      expect(result.concepts[0]).toMatchObject({
+        advisorySuccesses: successes,
+        scheduleState: state,
+        candidate: { qualifyingSuccesses: qualifying, readiness },
+      });
+      expect(value(evaluateReadiness(input, scope, concept, events, now))).toEqual(
+        result.concepts[0]?.candidate,
+      );
+    }
+    function append(added: ReviewEvent[]) {
+      const next = value(advanceReview(input, scope, result.identity, events, added, now));
+      events = [...events, ...added];
+      expect(next).toEqual(value(rebuildReview(input, scope, events, now)));
+      result = next;
+    }
+    check(["credit-0", "credit-2", "credit-4", "practice-5"], 4, "reviewing", 3, "candidate_ready");
+    append([
+      {
+        schemaVersion: 1,
+        scopeId: scope,
+        conceptId: concept,
+        eventId: "revocation",
+        sequence: 6,
+        atMs: now,
+        kind: "credited_decision_revocation",
+        supersedesDecisionId: "decision-4",
+        reasonCode: "revoked",
+      },
+    ]);
+    check(["credit-0", "credit-2", "practice-5"], 3, "reviewing", 2, "developing");
+    expect(result.concepts[0]?.dueAtMs).toBe(12 * day);
+    append([
+      {
+        schemaVersion: 1,
+        scopeId: scope,
+        eventId: "cutoff",
+        sequence: 7,
+        atMs: now + day,
+        kind: "review_scope_deletion",
+        throughSequence: 4,
+      },
+    ]);
+    check(["practice-5"], 1, "reviewing", 0, "unknown");
+    expect(result.concepts[0]?.dueAtMs).toBe(6 * day);
+    append([
+      {
+        schemaVersion: 1,
+        scopeId: scope,
+        conceptId: concept,
+        eventId: "correction",
+        sequence: 8,
+        atMs: now,
+        kind: "credited_decision_correction",
+        supersedesDecisionId: "decision-0",
+        replacementDecisionId: "decision-new",
+        decisionVersion: 2,
+        reasonCode: "corrected",
+        replacement: {
+          sessionId: "third",
+          outcome: "pass",
+          fresh: true,
+          hints: 0,
+          ladder: 3,
+          eligibilityPolicyVersion: "v1",
+        },
+      },
+      credit(1, 1, "late"),
+    ]);
+    check(["practice-5"], 1, "reviewing", 0, "unknown");
+    append([
+      {
+        schemaVersion: 1,
+        scopeId: scope,
+        conceptId: concept,
+        eventId: "deletion",
+        sequence: 9,
+        atMs: now,
+        kind: "review_event_deletion",
+        targetEventId: "practice-5",
+      },
+    ]);
+    check([], 0, "unobserved", 0, "unknown");
+    expect(result.concepts[0]?.dueAtMs).toBeNull();
+    expect(result.controlEventIds).toEqual(["revocation", "cutoff", "correction", "deletion"]);
   });
 
   it("matches reference replay on permutations, duplicates and a late effective append", () => {

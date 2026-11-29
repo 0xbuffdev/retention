@@ -3,8 +3,9 @@ import type { Result } from "../contracts/results";
 import { failure } from "../errors";
 import { policyIdentity } from "../events/identity";
 import { validateClock } from "../validation/clock";
-import { array, arrayLength, LIMITS, record } from "../validation/limits";
+import { array, arrayLength, LIMITS } from "../validation/limits";
 import { validatePolicy } from "../validation/policies";
+import { validateProjectionIdentity } from "../validation/projections";
 import { rebuildReview } from "./rebuild";
 
 export function advanceReview(
@@ -23,26 +24,16 @@ export function advanceReview(
   if (!clock.ok) {
     return clock;
   }
-  const previous = record(previousIdentity, [
-    "schemaVersion",
-    "algorithmVersion",
-    "scopeId",
-    "policyIdentity",
-    "evaluatedAtMs",
-    "watermark",
-  ]);
+  const previous = validateProjectionIdentity(previousIdentity);
   if (
-    !previous ||
-    previous.schemaVersion !== policy.value.schemaVersion ||
-    previous.algorithmVersion !== policy.value.algorithmVersion ||
-    previous.scopeId !== scopeId ||
-    previous.policyIdentity !== policyIdentity(policy.value) ||
-    typeof previous.watermark !== "string"
+    !previous.ok ||
+    previous.value.scopeId !== scopeId ||
+    previous.value.policyIdentity !== policyIdentity(policy.value)
   ) {
     return failure("REBUILD_REQUIRED", "previousIdentity");
   }
-  const previousClock = validateClock(previous.evaluatedAtMs);
-  if (!previousClock.ok || previousClock.value > clock.value) {
+  const previousClock = previous.value.evaluatedAtMs;
+  if (previousClock > clock.value) {
     return failure("REBUILD_REQUIRED", "evaluatedAtMs");
   }
   const priorLength = arrayLength(previousEvents);
@@ -66,8 +57,8 @@ export function advanceReview(
   }
 
   // Reconstruct the prior result rather than trusting its projection or an opaque snapshot.
-  const reconstructed = rebuildReview(policy.value, scopeId, prior, previousClock.value);
-  if (!reconstructed.ok || reconstructed.value.identity.watermark !== previous.watermark) {
+  const reconstructed = rebuildReview(policy.value, scopeId, prior, previousClock);
+  if (!reconstructed.ok || reconstructed.value.identity.watermark !== previous.value.watermark) {
     return failure("REBUILD_REQUIRED", "previousEvents");
   }
   // Validate raw combined bounds, identities and lifecycle again using the reference operation.
