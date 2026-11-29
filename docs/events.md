@@ -1,6 +1,6 @@
 # Event validation
 
-Use `validateEvents(scopeId, events)` to check a history before passing it to the scheduler once replay is available. The scope is an opaque identifier supplied by the caller; it does not establish authorization.
+Use `validateEvents(scopeId, events)` to check a history before passing it to the scheduler once the public replay API is available. The scope is an opaque identifier supplied by the caller; it does not establish authorization.
 
 ```ts
 import { validateEvents } from "@0xbuff/retention";
@@ -33,6 +33,6 @@ A scope may contain at most 20,000 raw entries, 10,000 distinct events and 1,000
 
 Canonical duplicates collapse to their first occurrence, independent of object key order. Different content under one event ID or different IDs sharing a sequence produce a typed failure. No chronological order is implied by the returned array.
 
-Validation does not authenticate credited evidence, resolve correction chains, enforce target existence, apply deletion records, filter future observations or check history completeness. Those history-dependent checks belong to replay. The host owns evidence admission, durable sequencing, authorization, storage and physical erasure. Bound serialized inputs before materializing them; the validator is not a sandbox for proxies or hostile JavaScript.
+Validation does not authenticate credited evidence, resolve correction chains, enforce target existence, apply deletion records, filter future observations or check history completeness. Those history-dependent checks are handled by the [internal reconciliation layer](replay.md), not this public validator. The host owns evidence admission, durable sequencing, authorization, storage and physical erasure. Bound serialized inputs before materializing them; the validator is not a sandbox for proxies or hostile JavaScript.
 
 See the [review scheduling specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) for the complete contract.
