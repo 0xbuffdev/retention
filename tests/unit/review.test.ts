@@ -1,9 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type {
-  EligibleCreditedRetrieval,
-  PracticeObservation,
-  ReviewEvent,
-} from "../../src/index";
+import type { EligibleCreditedRetrieval, PracticeObservation, ReviewEvent } from "../../src/index";
 import { advanceReview, evaluateReadiness, explainReview, rebuildReview } from "../../src/index";
 import { elapsedPolicy, localPolicy } from "../fixtures/policy";
 
@@ -344,7 +340,13 @@ describe("full replay, advance and explanations", () => {
       practice(5, 5 * day),
     ];
     let result = value(rebuildReview(input, scope, events, now));
-    function check(ids: string[], successes: number, state: string, qualifying: number, readiness: string) {
+    function check(
+      ids: string[],
+      successes: number,
+      state: string,
+      qualifying: number,
+      readiness: string,
+    ) {
       expect(result.appliedEventIds).toEqual(ids);
       expect(result.concepts[0]).toMatchObject({
         advisorySuccesses: successes,

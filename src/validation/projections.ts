@@ -136,7 +136,10 @@ function readReasons(input: unknown, remaining: number): Result<readonly ReviewR
   return success(Object.freeze(reasons));
 }
 
-function readIds(input: unknown, field: "appliedEventIds" | "controlEventIds"): Result<readonly string[]> {
+function readIds(
+  input: unknown,
+  field: "appliedEventIds" | "controlEventIds",
+): Result<readonly string[]> {
   const length = arrayLength(input);
   if (length !== null && length > LIMITS.distinctEvents) {
     return failure("RESOURCE_LIMIT_EXCEEDED", field, LIMITS.distinctEvents);
@@ -191,7 +194,11 @@ function readCandidate(
   if (readiness !== "unknown" && readiness !== "developing" && readiness !== "candidate_ready") {
     return invalid("readiness");
   }
-  if (!count(qualifyingSuccesses) || !count(distinctSessions) || distinctSessions > qualifyingSuccesses) {
+  if (
+    !count(qualifyingSuccesses) ||
+    !count(distinctSessions) ||
+    distinctSessions > qualifyingSuccesses
+  ) {
     return invalid("qualifyingSuccesses");
   }
   if (
@@ -297,7 +304,11 @@ function readConcept(
   if (!nullableInstant(lastSeenAtMs) || (lastSeenAtMs !== null && lastSeenAtMs > evaluatedAtMs)) {
     return failure("INVALID_TIMESTAMP", "lastSeenAtMs");
   }
-  if (!count(consecutiveMisses) || !count(advisorySuccesses) || consecutiveMisses + advisorySuccesses > LIMITS.distinctEvents) {
+  if (
+    !count(consecutiveMisses) ||
+    !count(advisorySuccesses) ||
+    consecutiveMisses + advisorySuccesses > LIMITS.distinctEvents
+  ) {
     return invalid("advisorySuccesses");
   }
   if (typeof needsSupport !== "boolean") {
@@ -344,7 +355,11 @@ function readConcept(
   if (!Object.hasOwn(fields, "candidate")) {
     return success(Object.freeze(base));
   }
-  const candidate = readCandidate(fields.candidate, evaluatedAtMs, remaining - reasons.value.length);
+  const candidate = readCandidate(
+    fields.candidate,
+    evaluatedAtMs,
+    remaining - reasons.value.length,
+  );
   return candidate.ok ? success(Object.freeze({ ...base, candidate: candidate.value })) : candidate;
 }
 
