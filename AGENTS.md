@@ -42,9 +42,9 @@ Retention is a standalone review-scheduling engine. It calculates due dates, sup
 
 ## Toolchain and validation
 
-Use the repository-pinned Node.js and pnpm versions, strict TypeScript, ESM, Vitest and tsdown. Follow the accepted ES2022/bundler-resolution architecture and extensionless relative TypeScript imports. Keep tooling development-only and follow the configured formatter/linter. Do not hand-edit generated `dist/` files.
+Use Node.js 24+, pnpm 11.2.2, strict TypeScript, ESM, Vitest, tsdown and Biome as configured in the repository. Follow the ES2022/bundler-resolution architecture and extensionless relative TypeScript imports. Keep tooling development-only and follow the configured formatter/linter. Do not hand-edit generated `dist/` files.
 
-RV-I01 establishes the executable toolchain and scripts. Once configured, run from the repository root:
+Run from the repository root:
 
 ```sh
 corepack enable
@@ -52,7 +52,7 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-Use `pnpm exec vitest run <test-path>` for a focused existing test. Run `pnpm check:architecture`, `pnpm build` and `pnpm verify:dist` as needed; run `pnpm verify:package` when the packed-consumer gate is implemented. Check the actual manifest before invoking scripts; report missing tooling rather than claiming a pass.
+Use `pnpm exec vitest run <test-path>` for a focused existing test. Run `pnpm check:architecture`, `pnpm build` and `pnpm verify:dist` as needed; run `pnpm verify:package` when the packed-consumer gate is implemented. Use the actual manifest; the packed-consumer gate is not configured until its owning work is complete. Report unavailable checks rather than claiming a pass.
 
 - Add positive, negative and boundary tests for every behavior change. Use independently derived golden vectors, seeded permutation/duplicate properties, advance/rebuild equivalence, calendar fold/gap/leap-day cases, correction/deletion replay, eligibility separation, ranking ties and resource-limit tests as relevant.
 - Use synthetic fixtures and private-data canaries, never actual learner records, credentials or restricted product material. Keep tests reproducible; do not weaken assertions, skip cases or relax architecture guards to obtain a pass.

@@ -129,7 +129,15 @@ The [review scheduling specification](https://github.com/0xbuffdev/context/blob/
 
 ## Development
 
-The source is planned as a single TypeScript package with a platform-neutral ESM entry point and type declarations. The development toolchain uses pnpm, strict TypeScript, Vitest and tsdown. The core requires no runtime services.
+The repository has a platform-neutral ESM package foundation. The scheduler is not implemented yet. Install Node.js 24+ and pnpm 11.2.2, then run:
+
+```sh
+corepack enable
+pnpm install --frozen-lockfile
+pnpm check
+```
+
+The check covers architecture, TypeScript, Biome, Vitest and distribution verification. See [development](docs/development.md), [contributing](CONTRIBUTING.md) and the [security policy](SECURITY.md).
 
 See the [source architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md) for the repository layout, module dependencies, build configuration and testing conventions. The [implementation tickets](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) track progress toward the first release, including independent Node.js and browser consumer checks.
 
@@ -137,4 +145,4 @@ To contribute before the first release, review the [architecture decision](https
 
 ## License
 
-MIT is the proposed license, pending approval and inclusion of the license file.
+MIT is the proposed license, pending approval and inclusion of the license file. The package remains private and unlicensed until the maintainers approve its source rights and license. See [source rights](docs/source-rights.md).
