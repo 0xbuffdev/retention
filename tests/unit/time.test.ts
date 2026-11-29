@@ -13,17 +13,35 @@ describe("elapsed arithmetic", () => {
     expect(addElapsedDays(MAX_INSTANT_MS - DAY_MS, 1)).toEqual({ ok: true, value: MAX_INSTANT_MS });
   });
 
+  it.each([1, 3650])("accepts day interval boundary %i", (days) => {
+    expect(addElapsedDays(0, days)).toEqual({ ok: true, value: days * DAY_MS });
+  });
+
   it("rejects invalid instants, fractional days and overflow", () => {
     expect(addElapsedDays(MAX_INSTANT_MS, 1).ok).toBe(false);
     expect(addElapsedDays(-MAX_INSTANT_MS - 1, 1).ok).toBe(false);
     expect(addElapsedDays(0.5, 1).ok).toBe(false);
     expect(addElapsedDays(0, 1.5).ok).toBe(false);
+    expect(addElapsedDays(0, 0).ok).toBe(false);
     expect(addElapsedDays(0, 3651).ok).toBe(false);
   });
 });
 
 describe("explicit calendar arithmetic", () => {
   const profile = calendarProfile();
+
+  it.each([1, 3650])("uses the same day interval boundary %i", (days) => {
+    const fixed = {
+      ...profile,
+      coverageStartMs: -DAY_MS,
+      coverageEndMs: 3652 * DAY_MS,
+      initialOffsetMinutes: 0,
+      transitions: [],
+    };
+    expect(addCalendarDays(0, days, fixed)).toEqual({ ok: true, value: days * DAY_MS });
+    expect(addCalendarDays(0, 0, fixed).ok).toBe(false);
+    expect(addCalendarDays(0, 3651, fixed).ok).toBe(false);
+  });
 
   it("preserves local time across leap day and offset changes", () => {
     expect(addCalendarDays(Date.UTC(2024, 1, 28, 17), 1, profile)).toEqual({

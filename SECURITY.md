@@ -14,6 +14,6 @@ Include the affected commit or version, a minimal synthetic reproduction, what y
 
 ## Integration responsibilities
 
-The host authenticates evidence and scope, supplies a trustworthy clock and complete history, manages persistence and physical erasure, rejects obsolete generations and makes official academic decisions. Retention validates bounded inert data and calculates advisory results. Canonical identities and watermarks establish content identity only. The validator expects inert data and cannot sandbox hostile JavaScript objects.
+The host authenticates evidence and scope, supplies a trustworthy clock and complete history, manages persistence and physical erasure, rejects obsolete generations and makes official academic decisions. Retention validates bounded inert data and calculates advisory results. Canonical identities and watermarks establish content identity only. The validator expects inert data and cannot sandbox hostile JavaScript objects. Hosts must bound untrusted serialized input size and shape before materializing it. Retention checks schema and traversal limits, but JavaScript own-key enumeration can allocate according to the width of an already-materialized malformed object. See [policy validation](docs/policies.md) for this resource boundary.
 
 See [architecture](docs/architecture.md).

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { canonicalJson, policyIdentity } from "../../src/events/identity";
 import { validatePolicy } from "../../src/index";
 import { calendarProfile, elapsedPolicy, localPolicy } from "../fixtures/policy";
@@ -103,6 +103,77 @@ describe("policy validation", () => {
         ...input,
         scheduling: { ...input.scheduling, intervalsDays: Object.assign([1], { extra: true }) },
       }).ok,
+    ).toBe(false);
+  });
+
+  it("rejects wide records and extended arrays before explicit full-key reflection", () => {
+    const input = elapsedPolicy();
+    const extra: Record<string, string> = {};
+    for (let index = 0; index < 10_000; index += 1) {
+      extra[`unknown${index}`] = "private-payload";
+    }
+    const wide = { ...input, ...extra };
+    const extended = Object.assign([1], extra);
+    const nested = { ...input, scheduling: { ...input.scheduling, intervalsDays: extended } };
+    const ownKeys = vi.spyOn(Reflect, "ownKeys");
+    try {
+      const recordResult = validatePolicy(wide);
+      const arrayResult = validatePolicy(nested);
+      const reflectedWide = ownKeys.mock.calls.some(([target]) => target === wide);
+      const reflectedExtended = ownKeys.mock.calls.some(([target]) => target === extended);
+      expect(recordResult).toEqual({
+        ok: false,
+        errors: [{ code: "INVALID_POLICY", field: "policy" }],
+      });
+      expect(arrayResult).toEqual({
+        ok: false,
+        errors: [{ code: "INVALID_POLICY", field: "intervalsDays" }],
+      });
+      expect(reflectedWide).toBe(false);
+      expect(reflectedExtended).toBe(false);
+    } finally {
+      ownKeys.mockRestore();
+    }
+  });
+
+  it("still rejects hidden and symbol properties without invoking accessors", () => {
+    const input = elapsedPolicy();
+    let calls = 0;
+    const hidden = {
+      get() {
+        calls += 1;
+        return "private-payload";
+      },
+    };
+    for (const key of ["hidden", Symbol("hidden")]) {
+      const record = Object.defineProperty({ ...input }, key, hidden);
+      const intervalsDays = Object.defineProperty([1], key, hidden);
+      expect(validatePolicy(record).ok).toBe(false);
+      expect(
+        validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays } }).ok,
+      ).toBe(false);
+    }
+    expect(calls).toBe(0);
+  });
+
+  it.each([1, 3650])("accepts day interval boundary %i in every scheduling field", (days) => {
+    const input = elapsedPolicy();
+    const scheduling = {
+      ...input.scheduling,
+      intervalsDays: [days],
+      retryDays: days,
+      maintenanceDays: days,
+    };
+    expect(validatePolicy({ ...input, scheduling }).ok).toBe(true);
+  });
+
+  it.each([0, 3651, "1"])("rejects invalid day interval %j in retry and maintenance", (days) => {
+    const input = elapsedPolicy();
+    expect(
+      validatePolicy({ ...input, scheduling: { ...input.scheduling, retryDays: days } }).ok,
+    ).toBe(false);
+    expect(
+      validatePolicy({ ...input, scheduling: { ...input.scheduling, maintenanceDays: days } }).ok,
     ).toBe(false);
   });
 

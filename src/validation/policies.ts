@@ -8,7 +8,7 @@ import type {
 import type { Result } from "../contracts/results";
 import { failure, success } from "../errors";
 import { hasValidCalendarArithmetic } from "../time/calendar";
-import { isInstant } from "../time/elapsed";
+import { isDayInterval, isInstant } from "../time/elapsed";
 import { array, arrayLength, identifier, integer, LIMITS, label, record } from "./limits";
 
 function invalid(field: string): Result<never> {
@@ -97,17 +97,17 @@ function scheduling(value: unknown): Result<SchedulingPolicy> {
   }
   const intervalsDays: number[] = [];
   for (const entry of entries) {
-    if (!integer(entry, 1, LIMITS.intervalDays)) {
+    if (!isDayInterval(entry)) {
       return invalid("intervalsDays");
     }
     intervalsDays.push(entry);
   }
   const { retryDays, maintenanceDays, supportAfterMisses, longProbeAction, dateArithmetic } =
     fields;
-  if (!integer(retryDays, 1, LIMITS.intervalDays)) {
+  if (!isDayInterval(retryDays)) {
     return invalid("retryDays");
   }
-  if (!integer(maintenanceDays, 1, LIMITS.intervalDays)) {
+  if (!isDayInterval(maintenanceDays)) {
     return invalid("maintenanceDays");
   }
   if (!integer(supportAfterMisses, 1, LIMITS.misses)) {
@@ -165,9 +165,9 @@ function priority(value: unknown): Result<PriorityWeights> {
   );
 }
 
-// All reachable input is checked by closed, depth-bounded schemas. The only variable-sized
-// containers are interval and transition arrays; both are bounded before reading entries.
-// The fixed number and length of strings in this schema stay below the aggregate JSON limit.
+// Closed schemas bound value traversal. Interval and transition lengths are checked before
+// reading entries; admitted strings fit the aggregate JSON limit. JavaScript key enumeration
+// can still cost more for malformed preconstructed objects (see the integration boundary).
 // Eligibility is deliberately not admitted until its owning validation ticket.
 export function validatePolicy(input: unknown): Result<Policy> {
   const fields = record(

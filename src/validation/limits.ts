@@ -9,7 +9,6 @@ export const LIMITS = Object.freeze({
   aggregateStringLength: 4_000_000,
   identifierLength: 128,
   intervals: 64,
-  intervalDays: 3_650,
   misses: 1_000,
   weight: 1_000,
 });
@@ -43,8 +42,26 @@ export function record(
   if (prototype !== Object.prototype && prototype !== null) {
     return null;
   }
+  // Reject unexpected enumerable keys before allocating an explicit full own-key list.
+  // Engines may still enumerate keys internally; this bounds our inspection, not theirs.
+  let count = 0;
+  for (const key in value) {
+    if (Object.hasOwn(value, key)) {
+      count += 1;
+      if (count > required.length + optional.length) {
+        return null;
+      }
+      if (!required.includes(key) && !optional.includes(key)) {
+        return null;
+      }
+    }
+  }
+  if (count < required.length) {
+    return null;
+  }
+  // Full reflection remains necessary to detect hidden and symbol properties.
   const keys = Reflect.ownKeys(value);
-  if (keys.length < required.length || keys.length > required.length + optional.length) {
+  if (keys.length !== count) {
     return null;
   }
   const result: Record<string, unknown> = {};
@@ -81,7 +98,20 @@ export function array(value: unknown, max: number): unknown[] | null {
   if (length === null || length > max || !Array.isArray(value)) {
     return null;
   }
-  if (Reflect.ownKeys(value).length !== length + 1) {
+  let count = 0;
+  for (const key in value) {
+    if (Object.hasOwn(value, key)) {
+      if (key.length > 10) {
+        return null;
+      }
+      const index = Number(key);
+      if (!integer(index, 0, length - 1) || String(index) !== key) {
+        return null;
+      }
+      count += 1;
+    }
+  }
+  if (count !== length || Reflect.ownKeys(value).length !== length + 1) {
     return null;
   }
   const result: unknown[] = [];

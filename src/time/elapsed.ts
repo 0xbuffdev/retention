@@ -11,8 +11,8 @@ export function isInstant(value: unknown): value is number {
   );
 }
 
-export function isDayInterval(days: number): boolean {
-  return Number.isSafeInteger(days) && days >= 1 && days <= 3650;
+export function isDayInterval(days: unknown): days is number {
+  return typeof days === "number" && Number.isSafeInteger(days) && days >= 1 && days <= 3650;
 }
 
 // Check the operands and the result before using it as an instant or local scalar.
