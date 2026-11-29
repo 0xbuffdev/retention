@@ -296,7 +296,9 @@ export function normalizeEventEntries(
 }
 
 // Internal: consume normalized entries only. No repeated string-budget charging.
-export function deduplicateEvents(validated: readonly ReviewEvent[]): Result<readonly ReviewEvent[]> {
+export function deduplicateEvents(
+  validated: readonly ReviewEvent[],
+): Result<readonly ReviewEvent[]> {
   const identities = new Map<string, string>();
   const sequences = new Set<number>();
   const concepts = new Set<string>();
