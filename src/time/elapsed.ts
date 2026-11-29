@@ -1,9 +1,10 @@
 import type { Result } from "../contracts/results";
+import { MAX_INSTANT_MS } from "../contracts/time";
 import { failure, success } from "../errors";
 
 export const DAY_MS = 86_400_000;
 export const MINUTE_MS = 60_000;
-export const MAX_INSTANT_MS = 8_640_000_000_000_000;
+export { MAX_INSTANT_MS };
 
 export function isInstant(value: unknown): value is number {
   return (

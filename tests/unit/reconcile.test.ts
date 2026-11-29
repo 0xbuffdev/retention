@@ -116,6 +116,7 @@ describe("canonical reconciliation", () => {
     expect(history).toEqual({
       scopeId,
       evaluatedAtMs: 0,
+      conceptIds: [],
       observations: [],
       appliedEventIds: [],
       controls: [],
