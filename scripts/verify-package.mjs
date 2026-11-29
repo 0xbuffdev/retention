@@ -140,10 +140,7 @@ async function verifyBrowser(browser, consumerDir, installed) {
         'import "/consumer.js"; import "/quick-start.js"; document.body.dataset.result = "passed";',
       ],
     ],
-    [
-      "/retention.js",
-      ["text/javascript", await readFile(path.join(installed, "dist/index.js"))],
-    ],
+    ["/retention.js", ["text/javascript", await readFile(path.join(installed, "dist/index.js"))]],
     [
       "/consumer.js",
       ["text/javascript", await readFile(path.join(consumerDir, "compiled/consumer.js"))],
@@ -161,7 +158,8 @@ async function verifyBrowser(browser, consumerDir, installed) {
     }
     response.writeHead(200, {
       "Content-Type": resource[0],
-      "Content-Security-Policy": "default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'none'",
+      "Content-Security-Policy":
+        "default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'none'",
       "X-Content-Type-Options": "nosniff",
     });
     response.end(resource[1]);
@@ -275,8 +273,14 @@ try {
   for (const file of ["dist/index.js", "dist/index.d.ts"]) {
     inspectModule(file, await readFile(path.join(installed, file), "utf8"));
   }
-  assert.match(await readFile(path.join(installed, "LICENSE"), "utf8"), /Apache License\s+Version 2\.0/);
-  assert.match(await readFile(path.join(installed, "COPYRIGHT.md"), "utf8"), /Copyright 2026 0xBUFF/);
+  assert.match(
+    await readFile(path.join(installed, "LICENSE"), "utf8"),
+    /Apache License\s+Version 2\.0/,
+  );
+  assert.match(
+    await readFile(path.join(installed, "COPYRIGHT.md"), "utf8"),
+    /Copyright 2026 0xBUFF/,
+  );
   const readme = await readFile(path.join(installed, "README.md"), "utf8");
   const quickStart = readme.match(/## Quick start\n[\s\S]*?```ts\n([\s\S]*?)\n```/);
   assert.ok(quickStart?.[1], "README quick start missing");
@@ -342,7 +346,13 @@ try {
           node: process.version,
           platform: process.platform,
           browser,
-          checks: ["archive", "offline-install", "typescript", "node", ...(browser ? ["browser"] : [])],
+          checks: [
+            "archive",
+            "offline-install",
+            "typescript",
+            "node",
+            ...(browser ? ["browser"] : []),
+          ],
         },
         null,
         2,

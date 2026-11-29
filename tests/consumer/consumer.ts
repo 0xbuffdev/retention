@@ -5,8 +5,8 @@ import {
   explainReview,
   type Policy,
   type PracticeObservation,
-  rebuildReview,
   type Result,
+  rebuildReview,
   scheduleDue,
   validateEvents,
   validatePolicy,
@@ -110,8 +110,11 @@ const admitted = value(
 );
 check(admitted.concepts[0]?.candidate?.readiness === "candidate_ready", "Candidate not ready");
 check(
-  JSON.stringify(value(evaluateReadiness(eligiblePolicy, scopeId, conceptId, [practice, first, second], 2 * day))) ===
-    JSON.stringify(admitted.concepts[0]?.candidate),
+  JSON.stringify(
+    value(
+      evaluateReadiness(eligiblePolicy, scopeId, conceptId, [practice, first, second], 2 * day),
+    ),
+  ) === JSON.stringify(admitted.concepts[0]?.candidate),
   "Readiness query differs",
 );
 
@@ -127,7 +130,8 @@ const invalid = rebuildReview(
 check(!invalid.ok, "Legacy event accepted");
 check(!JSON.stringify(invalid).includes(canary), "Diagnostic leaked payload");
 check(
-  !validateEvents(scopeId, [{ ...practice, kind: "eligible_credited_retrieval", trusted: true }]).ok,
+  !validateEvents(scopeId, [{ ...practice, kind: "eligible_credited_retrieval", trusted: true }])
+    .ok,
   "Forged tag accepted",
 );
 check(ledger.officialGrade === 70, "Ledger changed");

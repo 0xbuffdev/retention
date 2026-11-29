@@ -23,7 +23,12 @@ Before publication, install the verified candidate tarball with `npm install /pa
 Schedule a flashcard from a successful practice observation. Supply your own policy and clock; the example uses a fixed clock one day after the observation.
 
 ```ts
-import { rebuildReview, scheduleDue, type Policy, type PracticeObservation } from "@0xbuff/retention";
+import {
+  rebuildReview,
+  scheduleDue,
+  type Policy,
+  type PracticeObservation,
+} from "@0xbuff/retention";
 
 const day = 86_400_000;
 const policy: Policy = {
@@ -142,8 +147,8 @@ Retention cannot establish whether evidence is authentic. The application admits
 
 | Operation           | Purpose                                                                   |
 | ------------------- | ------------------------------------------------------------------------- |
-| `validatePolicy`    | validate scheduling and optional eligibility policy.         |
-| `validateEvents`    | validate scoped events and detect identity conflicts.        |
+| `validatePolicy`    | validate scheduling and optional eligibility policy.                      |
+| `validateEvents`    | validate scoped events and detect identity conflicts.                     |
 | `rebuildReview`     | Reconstruct review projections from complete history.                     |
 | `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |
 | `evaluateReadiness` | Calculate advisory readiness from reconciled eligible evidence.           |
