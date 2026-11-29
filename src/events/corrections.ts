@@ -91,10 +91,7 @@ export function resolveCreditChains(
     decisions.set(event.replacementDecisionId, chain);
   }
 
-  const active: {
-    rootEventId: string;
-    observation: ReconciledCreditedObservation;
-  }[] = [];
+  const active: { rootEventId: string; observation: ReconciledCreditedObservation }[] = [];
   for (const chain of chains) {
     if (chain.active !== null) {
       active.push({ rootEventId: chain.root.eventId, observation: chain.active });
