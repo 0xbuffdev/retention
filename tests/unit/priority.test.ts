@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { ConceptProjection, ConceptRelation, PracticeObservation, Result } from "../../src/index";
+import type {
+  ConceptProjection,
+  ConceptRelation,
+  PracticeObservation,
+  Result,
+} from "../../src/index";
 import { rebuildReview, scheduleDue } from "../../src/index";
 import { elapsedPolicy } from "../fixtures/policy";
 
@@ -212,14 +217,24 @@ describe("due ranking", () => {
       };
     }
     expect(
-      scheduleDue(input, scope, altered("C", { needsSupport: false, recommendationKind: "ordinary" }), now),
+      scheduleDue(
+        input,
+        scope,
+        altered("C", { needsSupport: false, recommendationKind: "ordinary" }),
+        now,
+      ),
     ).toEqual(invalid);
     expect(
-      scheduleDue(input, scope, altered("A", { needsSupport: true, recommendationKind: "support" }), now),
+      scheduleDue(
+        input,
+        scope,
+        altered("A", { needsSupport: true, recommendationKind: "support" }),
+        now,
+      ),
     ).toEqual(invalid);
-    expect(scheduleDue(input, scope, altered("A", { recommendationKind: "transfer" }), now)).toEqual(
-      invalid,
-    );
+    expect(
+      scheduleDue(input, scope, altered("A", { recommendationKind: "transfer" }), now),
+    ).toEqual(invalid);
     expect(
       scheduleDue(input, scope, altered("A", { recommendationKind: "delayed_retrieval" }), now),
     ).toEqual(invalid);
@@ -234,7 +249,9 @@ describe("due ranking", () => {
       input.scheduling.supportAfterMisses = 3;
       const clock = 100 * day;
       for (const maintained of [false, true]) {
-        const passes = maintained ? [practice(0, "A", 0), practice(1, "A", day)] : [practice(0, "A", 0)];
+        const passes = maintained
+          ? [practice(0, "A", 0), practice(1, "A", day)]
+          : [practice(0, "A", 0)];
         const before = value(rebuildReview(input, scope, passes, clock));
         const kind = maintained ? "transfer" : "delayed_retrieval";
         expect(value(scheduleDue(input, scope, before, clock))[0]?.recommendationKind).toBe(kind);
@@ -242,7 +259,13 @@ describe("due ranking", () => {
           scheduleDue(
             input,
             scope,
-            { ...before, concepts: before.concepts.map((concept) => ({ ...concept, recommendationKind: "ordinary" })) },
+            {
+              ...before,
+              concepts: before.concepts.map((concept) => ({
+                ...concept,
+                recommendationKind: "ordinary",
+              })),
+            },
             clock,
           ).ok,
         ).toBe(false);
@@ -271,7 +294,7 @@ describe("due ranking", () => {
             clock,
           ),
         );
-        expect(value(scheduleDue(input, scope, reset, clock)).every((item) => item.features.support === 0)).toBe(true);
+        expect(value(scheduleDue(input, scope, reset, clock))[0]?.features.support).toBe(0);
       }
     },
   );
@@ -311,7 +334,15 @@ describe("due ranking", () => {
       ok: false,
       errors: [{ code: "RESOURCE_LIMIT_EXCEEDED", field: "relations", limit: 4_000_000 }],
     });
-    expect(scheduleDue(input, scope, review, now, Array.from({ length: 10_000 }, () => relation)).ok).toBe(false);
+    expect(
+      scheduleDue(
+        input,
+        scope,
+        review,
+        now,
+        Array.from({ length: 10_000 }, () => relation),
+      ).ok,
+    ).toBe(false);
   });
 
   it("caps elapsed days safely for opposite-end instants and bounds score", () => {

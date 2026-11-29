@@ -33,7 +33,10 @@ export function validateRankingReview(
       scheduling.dateArithmetic,
     ) ||
     (scheduling.dateArithmetic === "local_calendar_days" &&
-      !budget.consume(scheduling.calendarProfile.zoneId, scheduling.calendarProfile.rulesVersion)) ||
+      !budget.consume(
+        scheduling.calendarProfile.zoneId,
+        scheduling.calendarProfile.rulesVersion,
+      )) ||
     (eligibility &&
       !budget.consume(
         eligibility.eligibilityPolicyVersion,
