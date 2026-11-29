@@ -87,4 +87,30 @@ describe("release conformance: aggregate ordinary string limits", () => {
     );
     expect(advanced).toEqual(value(rebuildReview(policy, scope, within, 0)));
   });
+
+  it("rejects an oversized all-prior input before reconstructing the prefix", () => {
+    const events = eventsWithUnits(maximum - scope.length - units(policy));
+    const review = value(rebuildReview(policy, scope, events, 0));
+    expect(advanceReview(policy, scope, review.identity, events, [], 0)).toEqual(exceeded);
+    expect(advanceReview(policy, scope, review.identity, [...events, event], [], 0)).toEqual(
+      exceeded,
+    );
+    // The aggregate bound takes precedence over a mismatched prior watermark.
+    const wrongIdentity = { ...review.identity, watermark: "[]" };
+    expect(advanceReview(policy, scope, wrongIdentity, events, [], 0)).toEqual(exceeded);
+
+    const within = eventsWithUnits(
+      maximum -
+        scope.length -
+        units(policy) -
+        review.identity.algorithmVersion.length -
+        review.identity.scopeId.length,
+    );
+    const exact = value(rebuildReview(policy, scope, within, 0));
+    expect(value(advanceReview(policy, scope, exact.identity, within, [], 0))).toEqual(exact);
+    expect(advanceReview(policy, scope, wrongIdentity, within, [], 0)).toEqual({
+      ok: false,
+      errors: [{ code: "REBUILD_REQUIRED", field: "previousEvents" }],
+    });
+  });
 });

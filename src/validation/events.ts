@@ -270,6 +270,17 @@ export function validateEventsWithBudget(
   if (!entries) {
     return invalid("events");
   }
+  const validated = normalizeEventEntries(scopeId, entries, budget);
+  return validated.ok ? deduplicateEvents(validated.value) : validated;
+}
+
+// Internal: callers check the raw array envelopes and charge the explicit scope once.
+// Retain duplicates until every input entry has been validated and charged.
+export function normalizeEventEntries(
+  scopeId: string,
+  entries: readonly unknown[],
+  budget: StringBudget,
+): Result<readonly ReviewEvent[]> {
   const validated: ReviewEvent[] = [];
   for (const entry of entries) {
     const result = validateEvent(entry, scopeId);
@@ -281,7 +292,11 @@ export function validateEventsWithBudget(
     }
     validated.push(result.value);
   }
+  return success(Object.freeze(validated));
+}
 
+// Internal: consume normalized entries only. No repeated string-budget charging.
+export function deduplicateEvents(validated: readonly ReviewEvent[]): Result<readonly ReviewEvent[]> {
   const identities = new Map<string, string>();
   const sequences = new Set<number>();
   const concepts = new Set<string>();

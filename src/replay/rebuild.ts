@@ -1,4 +1,5 @@
-import type { ReconciledObservation } from "../contracts/events";
+import type { ReconciledObservation, ReviewEvent } from "../contracts/events";
+import type { Policy } from "../contracts/policies";
 import type {
   CandidateProjection,
   ConceptProjection,
@@ -14,7 +15,7 @@ import { projectPractice } from "../scheduling/transitions";
 import { identifier, LIMITS } from "../validation/limits";
 import { validatePolicy } from "../validation/policies";
 import { StringBudget } from "../validation/string-budget";
-import { reconcile } from "./reconcile";
+import { type ReconciledHistory, reconcile, reconcileValidated } from "./reconcile";
 
 export function rebuildReview(
   inputPolicy: unknown,
@@ -22,29 +23,32 @@ export function rebuildReview(
   events: unknown,
   nowMs: unknown,
 ): Result<ReviewResult> {
-  return rebuildWithBudget(inputPolicy, scopeId, events, nowMs, new StringBudget());
-}
-
-export function rebuildWithBudget(
-  inputPolicy: unknown,
-  scopeId: unknown,
-  events: unknown,
-  nowMs: unknown,
-  budget: StringBudget,
-): Result<ReviewResult> {
   const policy = validatePolicy(inputPolicy);
   if (!policy.ok) {
     return policy;
   }
+  const budget = new StringBudget();
   if (!budget.consumePolicy(policy.value)) {
     return failure("RESOURCE_LIMIT_EXCEEDED", "events", LIMITS.aggregateStringLength);
   }
   const history = reconcile(scopeId, events, nowMs, budget);
-  if (!history.ok) {
-    return history;
-  }
+  return history.ok ? projectReview(policy.value, history.value) : history;
+}
+
+// Internal reference rebuild after advance has validated both raw histories.
+export function rebuildValidated(
+  policy: Policy,
+  scopeId: string,
+  events: readonly ReviewEvent[],
+  nowMs: number,
+): Result<ReviewResult> {
+  const history = reconcileValidated(scopeId, events, nowMs);
+  return history.ok ? projectReview(policy, history.value) : history;
+}
+
+function projectReview(policy: Policy, history: ReconciledHistory): Result<ReviewResult> {
   const grouped = new Map<string, ReconciledObservation[]>();
-  for (const observation of history.value.observations) {
+  for (const observation of history.observations) {
     const group = grouped.get(observation.conceptId);
     if (group) {
       group.push(observation);
@@ -53,15 +57,15 @@ export function rebuildWithBudget(
     }
   }
   const concepts: ConceptProjection[] = [];
-  for (const conceptId of history.value.conceptIds) {
+  for (const conceptId of history.conceptIds) {
     const observations = grouped.get(conceptId) ?? [];
-    const practice = projectPractice(policy.value.scheduling, observations);
+    const practice = projectPractice(policy.scheduling, observations);
     if (!practice.ok) {
       return practice;
     }
-    if (policy.value.eligibility) {
+    if (policy.eligibility) {
       const candidate = projectCandidate(
-        policy.value.eligibility,
+        policy.eligibility,
         observations.filter(isEligibleObservation),
       );
       if (!candidate.ok) {
@@ -75,17 +79,17 @@ export function rebuildWithBudget(
   return success(
     Object.freeze({
       identity: Object.freeze({
-        schemaVersion: policy.value.schemaVersion,
-        algorithmVersion: policy.value.algorithmVersion,
-        scopeId: history.value.scopeId,
-        policyIdentity: policyIdentity(policy.value),
-        evaluatedAtMs: history.value.evaluatedAtMs,
-        watermark: history.value.watermark,
+        schemaVersion: policy.schemaVersion,
+        algorithmVersion: policy.algorithmVersion,
+        scopeId: history.scopeId,
+        policyIdentity: policyIdentity(policy),
+        evaluatedAtMs: history.evaluatedAtMs,
+        watermark: history.watermark,
       }),
       concepts: Object.freeze(concepts),
-      appliedEventIds: history.value.appliedEventIds,
-      controlEventIds: history.value.controlEventIds,
-      lifecycleReasons: lifecycleReasons(history.value.controls),
+      appliedEventIds: history.appliedEventIds,
+      controlEventIds: history.controlEventIds,
+      lifecycleReasons: lifecycleReasons(history.controls),
     }),
   );
 }

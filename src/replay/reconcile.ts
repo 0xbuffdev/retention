@@ -1,4 +1,4 @@
-import type { ReconciledObservation, ReviewControl } from "../contracts/events";
+import type { ReconciledObservation, ReviewControl, ReviewEvent } from "../contracts/events";
 import type { Result } from "../contracts/results";
 import { failure, success } from "../errors";
 import { resolveCreditChains } from "../events/corrections";
@@ -39,8 +39,17 @@ export function reconcile(
   if (!clock.ok) {
     return clock;
   }
-  const evaluatedAtMs = clock.value;
-  const events = [...validated.value].sort(compareSequence);
+  return reconcileValidated(scopeId, validated.value, clock.value);
+}
+
+// Internal: the public orchestration has already checked the clock, normalized
+// and deduplicated the complete input. Never accept this path from a public caller.
+export function reconcileValidated(
+  scopeId: string,
+  validated: readonly ReviewEvent[],
+  evaluatedAtMs: number,
+): Result<ReconciledHistory> {
+  const events = [...validated].sort(compareSequence);
 
   // Validate the entire decision history even when a deletion would suppress its output.
   const credit = resolveCreditChains(events, evaluatedAtMs);
