@@ -6,17 +6,15 @@ Retention is a review-scheduling engine for learning applications. It uses past 
 
 Use it in a flashcard app, to revisit mathematical concepts or to reinforce programming skills. Retention works without a server, database, model provider or account. Applications retain ownership of their learning records and assessment decisions.
 
-Retention has no runtime dependencies. The first release candidate is `@0xbuff/retention@0.0.1`. Registry publication is subject to maintainer approval.
+Retention has no runtime dependencies. It is available on [npm](https://www.npmjs.com/package/@0xbuff/retention).
 
 ## Installation
 
-Use Node.js 24 or later and ESM. After publication, install from npm:
+Use Node.js 24 or later and ESM. Install from npm:
 
 ```sh
-npm install @0xbuff/retention@0.0.1
+npm install @0xbuff/retention
 ```
-
-Before publication, install the verified candidate tarball with `npm install /path/to/0xbuff-retention-0.0.1.tgz`.
 
 ## Quick start
 

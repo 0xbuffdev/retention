@@ -1,6 +1,6 @@
 # Release policy
 
-The first candidate is `@0xbuff/retention@0.0.1`. The manifest targets public npm access. No automatic publication workflow is configured.
+Retention is published as `@0xbuff/retention`. The manifest targets public npm access. No automatic publication workflow is configured.
 
 ## Verify the candidate
 
@@ -23,3 +23,7 @@ CI retains the tested tarball and an evidence record (source SHA, archive SHA-25
 Before accepting a candidate, review all library acceptance cases, the exact source, the package artifact, security and source rights. Record verified runtime versions and limitations. Confirm ownership and contributor rights, license and notices, registry scope access and version availability. The maintainer must authorize publication separately. CI never publishes, tags or signs a release.
 
 Host admission, authorization, grade invariance, deletion, delivery and stale-generation tests belong to a later integration.
+
+## Verify publication
+
+Publish only the approved archive. After publication, compare `npm view @0xbuff/retention@<version> dist.integrity` with the candidate evidence, then install the exact version in a temporary consumer outside the checkout and import the root API. Keep the verified source commit, artifact digest and registry integrity in the release record. Tag the source of the published artifact, not a subsequent documentation-only commit.
