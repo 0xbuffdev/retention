@@ -16,8 +16,11 @@ function invalid(field: string): Result<never> {
 
 function credited(fields: Record<string, unknown>): Result<CreditedEvidence> {
   const { sessionId, outcome, fresh, hints, ladder, eligibilityPolicyVersion } = fields;
-  if (!identifier(sessionId) || !identifier(eligibilityPolicyVersion)) {
-    return invalid("sessionId/eligibilityPolicyVersion");
+  if (!identifier(sessionId)) {
+    return invalid("sessionId");
+  }
+  if (!identifier(eligibilityPolicyVersion)) {
+    return invalid("eligibilityPolicyVersion");
   }
   if (outcome !== "pass" && outcome !== "fail") {
     return invalid("outcome");
@@ -25,8 +28,11 @@ function credited(fields: Record<string, unknown>): Result<CreditedEvidence> {
   if (typeof fresh !== "boolean") {
     return invalid("fresh");
   }
-  if (!integer(hints, 0, LIMITS.weight) || !integer(ladder, 0, LIMITS.weight)) {
-    return invalid("hints/ladder");
+  if (!integer(hints, 0, LIMITS.weight)) {
+    return invalid("hints");
+  }
+  if (!integer(ladder, 0, LIMITS.weight)) {
+    return invalid("ladder");
   }
   return success(
     Object.freeze({
@@ -83,8 +89,11 @@ function validateEvent(value: unknown, expectedScope: string): Result<ReviewEven
   if (schemaVersion !== 1) {
     return failure("UNSUPPORTED_VERSION", "schemaVersion");
   }
-  if (!identifier(scopeId) || !identifier(eventId)) {
-    return invalid("scopeId/eventId");
+  if (!identifier(scopeId)) {
+    return invalid("scopeId");
+  }
+  if (!identifier(eventId)) {
+    return invalid("eventId");
   }
   if (scopeId !== expectedScope) {
     return failure("SCOPE_MISMATCH", "scopeId");
@@ -95,7 +104,13 @@ function validateEvent(value: unknown, expectedScope: string): Result<ReviewEven
   if (!isInstant(atMs)) {
     return failure("INVALID_TIMESTAMP", "atMs");
   }
-  const base = { schemaVersion: 1, scopeId, eventId, sequence: sequence + 0, atMs: atMs + 0 } as const;
+  const base = {
+    schemaVersion: 1,
+    scopeId,
+    eventId,
+    sequence: sequence + 0,
+    atMs: atMs + 0,
+  } as const;
   if (kind === "review_scope_deletion") {
     const { throughSequence } = fields;
     if (!integer(throughSequence, 0, sequence - 1)) {
@@ -139,8 +154,11 @@ function validateEvent(value: unknown, expectedScope: string): Result<ReviewEven
     }
     case "eligible_credited_retrieval": {
       const { creditDecisionId, decisionVersion } = fields;
-      if (!identifier(creditDecisionId) || decisionVersion !== 1) {
-        return invalid("creditDecisionId/decisionVersion");
+      if (!identifier(creditDecisionId)) {
+        return invalid("creditDecisionId");
+      }
+      if (decisionVersion !== 1) {
+        return invalid("decisionVersion");
       }
       const metadata = credited(fields);
       if (!metadata.ok) {
@@ -185,8 +203,11 @@ function validateEvent(value: unknown, expectedScope: string): Result<ReviewEven
     }
     case "credited_decision_revocation": {
       const { supersedesDecisionId, reasonCode } = fields;
-      if (!identifier(supersedesDecisionId) || !label(reasonCode)) {
-        return invalid("supersedesDecisionId/reasonCode");
+      if (!identifier(supersedesDecisionId)) {
+        return invalid("supersedesDecisionId");
+      }
+      if (!label(reasonCode)) {
+        return invalid("reasonCode");
       }
       return success(Object.freeze({ ...scoped, kind, supersedesDecisionId, reasonCode }));
     }
