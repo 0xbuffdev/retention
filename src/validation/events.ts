@@ -4,6 +4,7 @@ import { failure, success } from "../errors";
 import { eventIdentity } from "../events/identity";
 import { isInstant } from "../time/elapsed";
 import { array, arrayLength, identifier, integer, LIMITS, label, record } from "./limits";
+import { StringBudget } from "./string-budget";
 
 const envelope = ["schemaVersion", "scopeId", "eventId", "sequence", "atMs", "kind"];
 const concept = [...envelope, "conceptId"];
@@ -247,8 +248,19 @@ function stringLength(event: ReviewEvent): number {
  * occurrence; the result is not chronological and does not establish admission or lifecycle validity.
  */
 export function validateEvents(scopeId: unknown, events: unknown): Result<readonly ReviewEvent[]> {
+  return validateEventsWithBudget(scopeId, events, new StringBudget());
+}
+
+export function validateEventsWithBudget(
+  scopeId: unknown,
+  events: unknown,
+  budget: StringBudget,
+): Result<readonly ReviewEvent[]> {
   if (!identifier(scopeId)) {
     return invalid("scopeId");
+  }
+  if (!budget.consume(scopeId)) {
+    return failure("RESOURCE_LIMIT_EXCEEDED", "events", LIMITS.aggregateStringLength);
   }
   const length = arrayLength(events);
   if (length !== null && length > LIMITS.rawEvents) {
@@ -258,20 +270,35 @@ export function validateEvents(scopeId: unknown, events: unknown): Result<readon
   if (!entries) {
     return invalid("events");
   }
+  const validated = normalizeEventEntries(scopeId, entries, budget);
+  return validated.ok ? deduplicateEvents(validated.value) : validated;
+}
+
+// Internal: callers check the raw array envelopes and charge the explicit scope once.
+// Retain duplicates until every input entry has been validated and charged.
+export function normalizeEventEntries(
+  scopeId: string,
+  entries: readonly unknown[],
+  budget: StringBudget,
+): Result<readonly ReviewEvent[]> {
   const validated: ReviewEvent[] = [];
-  let total = 0;
   for (const entry of entries) {
     const result = validateEvent(entry, scopeId);
     if (!result.ok) {
       return result;
     }
-    total += stringLength(result.value);
-    if (total > LIMITS.aggregateStringLength) {
+    if (!budget.consumeLength(stringLength(result.value))) {
       return failure("RESOURCE_LIMIT_EXCEEDED", "events", LIMITS.aggregateStringLength);
     }
     validated.push(result.value);
   }
+  return success(Object.freeze(validated));
+}
 
+// Internal: consume normalized entries only. No repeated string-budget charging.
+export function deduplicateEvents(
+  validated: readonly ReviewEvent[],
+): Result<readonly ReviewEvent[]> {
   const identities = new Map<string, string>();
   const sequences = new Set<number>();
   const concepts = new Set<string>();

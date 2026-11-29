@@ -2,7 +2,7 @@
   "name": "@0xbuff/retention",
   "version": "0.0.1",
   "description": "Deterministic review scheduling for learning and long-term retention",
-  "private": true,
+  "private": false,
   "license": "Apache-2.0",
   "type": "module",
   "packageManager": "pnpm@11.2.2",
@@ -39,7 +39,8 @@
     "lint": "biome lint .",
     "check:architecture": "node scripts/check-architecture.mjs",
     "verify:dist": "node scripts/verify-dist.mjs",
-    "check": "pnpm check:architecture && pnpm typecheck && pnpm check:style && pnpm test && pnpm build"
+    "check": "pnpm check:architecture && pnpm typecheck && pnpm check:style && pnpm test && pnpm build && pnpm verify:package",
+    "verify:package": "node scripts/verify-package.mjs"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
@@ -48,12 +49,16 @@
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   },
-  "homepage": "https://github.com/0xbuffdev/retention#readme",
+  "homepage": "https://docs.0xbuff.com/docs/retention",
   "keywords": [
     "education",
     "spaced-repetition",
     "retrieval-practice",
     "review-scheduling",
     "learning"
-  ]
+  ],
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
 }

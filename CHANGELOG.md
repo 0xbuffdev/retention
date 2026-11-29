@@ -15,3 +15,4 @@ Notable changes to Retention are recorded here. The format follows [Keep a Chang
 - Optional versioned eligibility-policy validation and internal eligible-only qualification with reset or ignore classification.
 - Public full-history review rebuild and complete-prefix advance, practice scheduling, eligible-only candidate readiness and structured explanations.
 - Public due ranking with bounded weighted features, validated concept relations and deterministic limits.
+- Public npm package metadata, an executable quick start, integration guides and exact packed-artifact verification with independent Node/TypeScript and Chromium consumers.

@@ -1,12 +1,13 @@
-import type { ReconciledObservation, ReviewControl } from "../contracts/events";
+import type { ReconciledObservation, ReviewControl, ReviewEvent } from "../contracts/events";
 import type { Result } from "../contracts/results";
 import { failure, success } from "../errors";
 import { resolveCreditChains } from "../events/corrections";
 import { resolveDeletions } from "../events/deletions";
 import { compareObservations, compareSequence } from "../events/ordering";
 import { validateClock } from "../validation/clock";
-import { validateEvents } from "../validation/events";
+import { validateEventsWithBudget } from "../validation/events";
 import { identifier } from "../validation/limits";
+import { StringBudget } from "../validation/string-budget";
 import { historyWatermark } from "./watermark";
 
 export type ReconciledHistory = {
@@ -25,11 +26,12 @@ export function reconcile(
   scopeId: unknown,
   input: unknown,
   nowMs: unknown,
+  budget = new StringBudget(),
 ): Result<ReconciledHistory> {
   if (!identifier(scopeId)) {
     return failure("INVALID_EVENT", "scopeId");
   }
-  const validated = validateEvents(scopeId, input);
+  const validated = validateEventsWithBudget(scopeId, input, budget);
   if (!validated.ok) {
     return validated;
   }
@@ -37,8 +39,17 @@ export function reconcile(
   if (!clock.ok) {
     return clock;
   }
-  const evaluatedAtMs = clock.value;
-  const events = [...validated.value].sort(compareSequence);
+  return reconcileValidated(scopeId, validated.value, clock.value);
+}
+
+// Internal: the public orchestration has already checked the clock, normalized
+// and deduplicated the complete input. Never accept this path from a public caller.
+export function reconcileValidated(
+  scopeId: string,
+  validated: readonly ReviewEvent[],
+  evaluatedAtMs: number,
+): Result<ReconciledHistory> {
+  const events = [...validated].sort(compareSequence);
 
   // Validate the entire decision history even when a deletion would suppress its output.
   const credit = resolveCreditChains(events, evaluatedAtMs);

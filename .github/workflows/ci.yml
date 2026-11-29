@@ -34,4 +34,19 @@ jobs:
           cache-dependency-path: pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: git diff --exit-code -- pnpm-lock.yaml
+      - name: Locate Chromium
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          test -n "$browser"
+          echo "RETENTION_BROWSER=$browser" >> "$GITHUB_ENV"
       - run: pnpm check
+        env:
+          RETENTION_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: retention-candidate-${{ matrix.os }}-${{ github.event.pull_request.head.sha || github.sha }}-${{ github.run_attempt }}
+          path: .candidate/
+          include-hidden-files: true
+          if-no-files-found: error
