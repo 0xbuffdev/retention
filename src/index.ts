@@ -17,6 +17,7 @@ export type {
 export type {
   CalendarProfile,
   CalendarTransition,
+  EligibilityPolicy,
   Policy,
   PriorityWeights,
   SchedulingPolicy,

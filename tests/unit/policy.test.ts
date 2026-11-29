@@ -16,6 +16,7 @@ describe("policy validation", () => {
     input.scheduling.intervalsDays.reverse();
     expect(result.value.scheduling.intervalsDays).toEqual([3, 1, 7]);
     expect(Object.hasOwn(result.value, "priority")).toBe(false);
+    expect(Object.hasOwn(result.value, "eligibility")).toBe(false);
   });
 
   it.each([
@@ -38,7 +39,7 @@ describe("policy validation", () => {
     });
   });
 
-  it("rejects versions, unknown fields, unimplemented eligibility and absent required fields", () => {
+  it("rejects versions, unknown fields, malformed eligibility and absent required fields", () => {
     const input = elapsedPolicy();
     expect(validatePolicy({ ...input, schemaVersion: 2 })).toEqual({
       ok: false,
