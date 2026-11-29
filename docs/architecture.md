@@ -4,12 +4,12 @@ Retention is a standalone review-scheduling engine. The planned engine takes an 
 
 ## Current layout
 
-- `src/index.ts`: explicit policy validation and contract types.
-- `src/contracts/` and `src/errors.ts`: versioned policy shapes and result envelopes.
-- `src/validation/`: bounded own-data shape checks and scheduling policy validation.
+- `src/index.ts`: explicit policy and event validation and contract types.
+- `src/contracts/` and `src/errors.ts`: versioned policy and event shapes and result envelopes.
+- `src/validation/`: bounded own-data shape checks and scheduling policy and scoped event validation.
 - `src/time/`: checked elapsed days and explicit calendar segments, without runtime timezone data.
-- `src/events/identity.ts`: canonical encoding of validated JSON, shared by future event identity and replay.
-- `tests/unit/` and `tests/fixtures/`: policy, time, identity and export-boundary tests.
+- `src/events/identity.ts`: canonical encoding of validated policy and event JSON, reusable by replay.
+- `tests/unit/` and `tests/fixtures/`: policy, time, event, identity and export-boundary tests.
 - `scripts/`: architecture and distribution checks.
 - Root configuration and CI: strict TypeScript, Vitest, tsdown, Biome and frozen pnpm dependencies.
 
@@ -19,4 +19,4 @@ The replay layer validates and reconciles events before calculating practice sch
 
 Keep lower layers independent of public orchestration and the root entry. No runtime dependencies, hidden clocks, randomness, locale services, network or filesystem. Do not add empty directories or speculative exports.
 
-The [canonical architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md), [specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) and [tickets](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) contain the target layout and contract; these planning documents may require organization access. Policy and time foundations exist; event reconciliation, scheduling, readiness and ranking are not implemented.
+The [canonical architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md), [specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) and [tickets](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) contain the target layout and contract; these planning documents may require organization access. Policy, time and event validation foundations exist; event reconciliation, scheduling, readiness and ranking are not implemented.
