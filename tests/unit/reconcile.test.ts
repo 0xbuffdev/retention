@@ -48,11 +48,7 @@ function root(sequence: number, atMs = sequence): EligibleCreditedRetrieval {
   };
 }
 
-function correct(
-  sequence: number,
-  target: number,
-  decisionVersion: number,
-): CreditedDecisionCorrection {
+function correct(sequence: number, target: number, decisionVersion: number): CreditedDecisionCorrection {
   return {
     ...envelope,
     kind: "credited_decision_correction",
@@ -227,25 +223,28 @@ describe("canonical reconciliation", () => {
     expect(replay([third, first, revoke(4, 3), second]).observations).toEqual([]);
   });
 
-  it.each([
-    [root(1), correct(2, 1, 2), correct(3, 1, 2)],
-    [root(1), correct(2, 1, 2), revoke(3, 1)],
-    [root(1), revoke(2, 1), correct(3, 1, 2)],
-    [root(1), revoke(2, 1), revoke(3, 1)],
-    [root(1), correct(2, 1, 3)],
-    [root(1), { ...correct(2, 1, 2), conceptId: "other" }],
-    [root(1), { ...revoke(2, 1), conceptId: "other" }],
-    [root(1), { ...root(2), creditDecisionId: "decision-1" }],
-    [root(1), correct(2, 1, 2), { ...root(3), creditDecisionId: "decision-2" }],
-    [root(1), correct(2, 1, 2), { ...correct(3, 2, 3), replacementDecisionId: "decision-1" }],
-    [root(1), root(2), { ...correct(3, 1, 2), replacementDecisionId: "decision-2" }],
-    [root(1), revoke(2, 1), { ...root(3), creditDecisionId: "decision-1" }],
-  ].map((events) => ({ events })))("rejects invalid decision chains", ({ events }) => {
-    const result = reconcile(scopeId, events, 100);
-    expect(result.ok).toBe(false);
-    if (!result.ok) {
-      expect(result.errors[0]?.code).toBe("INVALID_CORRECTION");
-      expect(result).not.toHaveProperty("value");
+  it("rejects invalid decision chains", () => {
+    const cases = [
+      [root(1), correct(2, 1, 2), correct(3, 1, 2)],
+      [root(1), correct(2, 1, 2), revoke(3, 1)],
+      [root(1), revoke(2, 1), correct(3, 1, 2)],
+      [root(1), revoke(2, 1), revoke(3, 1)],
+      [root(1), correct(2, 1, 3)],
+      [root(1), { ...correct(2, 1, 2), conceptId: "other" }],
+      [root(1), { ...revoke(2, 1), conceptId: "other" }],
+      [root(1), { ...root(2), creditDecisionId: "decision-1" }],
+      [root(1), correct(2, 1, 2), { ...root(3), creditDecisionId: "decision-2" }],
+      [root(1), correct(2, 1, 2), { ...correct(3, 2, 3), replacementDecisionId: "decision-1" }],
+      [root(1), root(2), { ...correct(3, 1, 2), replacementDecisionId: "decision-2" }],
+      [root(1), revoke(2, 1), { ...root(3), creditDecisionId: "decision-1" }],
+    ];
+    for (const events of cases) {
+      const result = reconcile(scopeId, events, 100);
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.errors[0]?.code).toBe("INVALID_CORRECTION");
+        expect(result).not.toHaveProperty("value");
+      }
     }
   });
 
