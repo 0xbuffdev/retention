@@ -82,7 +82,7 @@ Retention cannot establish whether evidence is authentic. The application admits
 
 | Operation           | Purpose                                                                   |
 | ------------------- | ------------------------------------------------------------------------- |
-| `validatePolicy`    | Implemented: validate and normalize a versioned scheduling policy.       |
+| `validatePolicy`    | Implemented: validate and normalize a versioned scheduling policy.        |
 | `validateEvents`    | Validate event shape and scope.                                           |
 | `rebuildReview`     | Reconstruct review projections from complete history.                     |
 | `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |

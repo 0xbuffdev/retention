@@ -18,16 +18,25 @@ describe("policy validation", () => {
     expect(Object.hasOwn(result.value, "priority")).toBe(false);
   });
 
-  it.each([[], [0], [-1], [0.5], [3651], [NaN], [Infinity], [Number.MAX_SAFE_INTEGER], Array(65).fill(1)])(
-    "rejects malformed intervals %j",
-    (intervalsDays) => {
-      const input = elapsedPolicy();
-      expect(validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays } })).toEqual({
-        ok: false,
-        errors: [{ code: "INVALID_POLICY", field: "intervalsDays" }],
-      });
-    },
-  );
+  it.each([
+    { intervalsDays: [] },
+    { intervalsDays: [0] },
+    { intervalsDays: [-1] },
+    { intervalsDays: [0.5] },
+    { intervalsDays: [3651] },
+    { intervalsDays: [NaN] },
+    { intervalsDays: [Infinity] },
+    { intervalsDays: [Number.MAX_SAFE_INTEGER] },
+    { intervalsDays: Array(65).fill(1) },
+  ])("rejects malformed intervals %j", ({ intervalsDays }) => {
+    const input = elapsedPolicy();
+    expect(
+      validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays } }),
+    ).toEqual({
+      ok: false,
+      errors: [{ code: "INVALID_POLICY", field: "intervalsDays" }],
+    });
+  });
 
   it("rejects versions, unknown fields, unimplemented eligibility and absent required fields", () => {
     const input = elapsedPolicy();
@@ -36,7 +45,10 @@ describe("policy validation", () => {
       errors: [{ code: "UNSUPPORTED_VERSION", field: "policy" }],
     });
     expect(validatePolicy({ ...input, algorithmVersion: "2" }).ok).toBe(false);
-    expect(validatePolicy({ ...input, secret: "private-payload" }).ok).toBe(false);
+    expect(validatePolicy({ ...input, secret: "private-payload" })).toEqual({
+      ok: false,
+      errors: [{ code: "INVALID_POLICY", field: "policy" }],
+    });
     expect(validatePolicy({ ...input, eligibility: {} }).ok).toBe(false);
     expect(validatePolicy({ ...input, policyId: "invalid id" }).ok).toBe(false);
     expect(validatePolicy({ ...input, policyVersion: undefined }).ok).toBe(false);
@@ -50,7 +62,10 @@ describe("policy validation", () => {
       priority: { overdue: -0, support: 1000, relation: 0, stage: 1 },
     });
     expect(result.ok && Object.is(result.value.priority?.overdue, 0)).toBe(true);
-    expect(validatePolicy({ ...input, priority: { overdue: 1001, support: 0, relation: 0, stage: 0 } }).ok).toBe(false);
+    expect(
+      validatePolicy({ ...input, priority: { overdue: 1001, support: 0, relation: 0, stage: 0 } })
+        .ok,
+    ).toBe(false);
     expect(validatePolicy({ ...input, priority: { overdue: 1 } }).ok).toBe(false);
   });
 
@@ -70,21 +85,49 @@ describe("policy validation", () => {
     expect(validatePolicy(new Map()).ok).toBe(false);
     expect(validatePolicy({ ...input, [Symbol("hidden")]: true }).ok).toBe(false);
     const intervalsDays = [1, 2];
-    Object.defineProperty(intervalsDays, "1", { get() { calls += 1; return 2; } });
-    expect(validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays } }).ok).toBe(false);
+    Object.defineProperty(intervalsDays, "1", {
+      get() {
+        calls += 1;
+        return 2;
+      },
+    });
+    expect(
+      validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays } }).ok,
+    ).toBe(false);
     expect(calls).toBe(0);
-    expect(validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays: Array(2) } }).ok).toBe(false);
-    expect(validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays: Object.assign([1], { extra: true }) } }).ok).toBe(false);
+    expect(
+      validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays: Array(2) } }).ok,
+    ).toBe(false);
+    expect(
+      validatePolicy({
+        ...input,
+        scheduling: { ...input.scheduling, intervalsDays: Object.assign([1], { extra: true }) },
+      }).ok,
+    ).toBe(false);
   });
 
   it("rejects invalid calendar profile shape, ordering, offsets and limits", () => {
     const profile = calendarProfile();
     expect(validatePolicy(localPolicy()).ok).toBe(true);
-    expect(validatePolicy(localPolicy({ ...profile, transitions: [...profile.transitions].reverse() })).ok).toBe(false);
+    expect(
+      validatePolicy(localPolicy({ ...profile, transitions: [...profile.transitions].reverse() }))
+        .ok,
+    ).toBe(false);
     expect(validatePolicy(localPolicy({ ...profile, initialOffsetMinutes: 1441 })).ok).toBe(false);
-    expect(validatePolicy(localPolicy({ ...profile, coverageEndMs: profile.coverageStartMs })).ok).toBe(false);
-    expect(validatePolicy(localPolicy({ ...profile, transitions: [{ atMs: profile.coverageStartMs, offsetMinutes: 0 }] })).ok).toBe(false);
-    expect(validatePolicy(localPolicy({ ...profile, transitions: Array(4097).fill(null) }))).toEqual({
+    expect(
+      validatePolicy(localPolicy({ ...profile, coverageEndMs: profile.coverageStartMs })).ok,
+    ).toBe(false);
+    expect(
+      validatePolicy(
+        localPolicy({
+          ...profile,
+          transitions: [{ atMs: profile.coverageStartMs, offsetMinutes: 0 }],
+        }),
+      ).ok,
+    ).toBe(false);
+    expect(
+      validatePolicy(localPolicy({ ...profile, transitions: Array(4097).fill(null) })),
+    ).toEqual({
       ok: false,
       errors: [{ code: "RESOURCE_LIMIT_EXCEEDED", field: "transitions", limit: 4096 }],
     });
@@ -92,14 +135,26 @@ describe("policy validation", () => {
 
   it("refuses calendar fields in elapsed mode and requires them in local mode", () => {
     const input = elapsedPolicy();
-    expect(validatePolicy({ ...input, scheduling: { ...input.scheduling, calendarProfile: calendarProfile() } }).ok).toBe(false);
-    expect(validatePolicy({ ...input, scheduling: { ...input.scheduling, dateArithmetic: "local_calendar_days" } }).ok).toBe(false);
+    expect(
+      validatePolicy({
+        ...input,
+        scheduling: { ...input.scheduling, calendarProfile: calendarProfile() },
+      }).ok,
+    ).toBe(false);
+    expect(
+      validatePolicy({
+        ...input,
+        scheduling: { ...input.scheduling, dateArithmetic: "local_calendar_days" },
+      }).ok,
+    ).toBe(false);
   });
 });
 
 describe("canonical identity", () => {
   it("encodes key order, negative zero, escaping and array order deterministically", () => {
-    expect(canonicalJson({ z: [2, 1], a: -0, b: 'a"b' })).toBe(JSON.stringify({ a: 0, b: 'a"b', z: [2, 1] }));
+    expect(canonicalJson({ z: [2, 1], a: -0, b: 'a"b' })).toBe(
+      JSON.stringify({ a: 0, b: 'a"b', z: [2, 1] }),
+    );
     expect(canonicalJson({ "2": 2, "10": 10 })).toBe('{"10":10,"2":2}');
   });
 
@@ -107,7 +162,10 @@ describe("canonical identity", () => {
     const input = elapsedPolicy();
     const first = validatePolicy(input);
     const reordered = validatePolicy(Object.fromEntries(Object.entries(input).reverse()));
-    const changed = validatePolicy({ ...input, scheduling: { ...input.scheduling, intervalsDays: [1, 3, 7] } });
+    const changed = validatePolicy({
+      ...input,
+      scheduling: { ...input.scheduling, intervalsDays: [1, 3, 7] },
+    });
     if (!first.ok || !reordered.ok || !changed.ok) {
       throw new Error("fixtures must validate");
     }

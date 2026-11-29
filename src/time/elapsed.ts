@@ -6,7 +6,9 @@ export const MINUTE_MS = 60_000;
 export const MAX_INSTANT_MS = 8_640_000_000_000_000;
 
 export function isInstant(value: unknown): value is number {
-  return typeof value === "number" && Number.isSafeInteger(value) && Math.abs(value) <= MAX_INSTANT_MS;
+  return (
+    typeof value === "number" && Number.isSafeInteger(value) && Math.abs(value) <= MAX_INSTANT_MS
+  );
 }
 
 export function isDayInterval(days: number): boolean {

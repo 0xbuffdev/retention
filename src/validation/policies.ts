@@ -9,7 +9,7 @@ import type { Result } from "../contracts/results";
 import { failure, success } from "../errors";
 import { hasValidCalendarArithmetic } from "../time/calendar";
 import { isInstant } from "../time/elapsed";
-import { array, arrayLength, identifier, integer, label, LIMITS, record } from "./limits";
+import { array, arrayLength, identifier, integer, LIMITS, label, record } from "./limits";
 
 function invalid(field: string): Result<never> {
   return failure("INVALID_POLICY", field);
@@ -102,7 +102,8 @@ function scheduling(value: unknown): Result<SchedulingPolicy> {
     }
     intervalsDays.push(entry);
   }
-  const { retryDays, maintenanceDays, supportAfterMisses, longProbeAction, dateArithmetic } = fields;
+  const { retryDays, maintenanceDays, supportAfterMisses, longProbeAction, dateArithmetic } =
+    fields;
   if (!integer(retryDays, 1, LIMITS.intervalDays)) {
     return invalid("retryDays");
   }
@@ -112,7 +113,11 @@ function scheduling(value: unknown): Result<SchedulingPolicy> {
   if (!integer(supportAfterMisses, 1, LIMITS.misses)) {
     return invalid("supportAfterMisses");
   }
-  if (longProbeAction !== "restart" && longProbeAction !== "support" && longProbeAction !== "keep") {
+  if (
+    longProbeAction !== "restart" &&
+    longProbeAction !== "support" &&
+    longProbeAction !== "keep"
+  ) {
     return invalid("longProbeAction");
   }
   const common = {
@@ -151,7 +156,12 @@ function priority(value: unknown): Result<PriorityWeights> {
     return invalid("priority");
   }
   return success(
-    Object.freeze({ overdue: overdue + 0, support: support + 0, relation: relation + 0, stage: stage + 0 }),
+    Object.freeze({
+      overdue: overdue + 0,
+      support: support + 0,
+      relation: relation + 0,
+      stage: stage + 0,
+    }),
   );
 }
 
@@ -190,7 +200,5 @@ export function validatePolicy(input: unknown): Result<Policy> {
     return success(Object.freeze(base));
   }
   const weights = priority(fields.priority);
-  return weights.ok
-    ? success(Object.freeze({ ...base, priority: weights.value }))
-    : weights;
+  return weights.ok ? success(Object.freeze({ ...base, priority: weights.value })) : weights;
 }

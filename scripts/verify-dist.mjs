@@ -18,7 +18,10 @@ for (const name of expected) {
   }
 }
 const runtime = await import(pathToFileURL(resolve(entry.import)).href);
-if (Object.keys(runtime).join() !== "validatePolicy" || typeof runtime.validatePolicy !== "function") {
+if (
+  Object.keys(runtime).join() !== "validatePolicy" ||
+  typeof runtime.validatePolicy !== "function"
+) {
   throw new Error("Unexpected runtime exports.");
 }
 const result = runtime.validatePolicy({

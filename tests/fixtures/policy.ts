@@ -36,6 +36,10 @@ export function localPolicy(profile = calendarProfile()) {
   const policy = elapsedPolicy();
   return {
     ...policy,
-    scheduling: { ...policy.scheduling, dateArithmetic: "local_calendar_days", calendarProfile: profile },
+    scheduling: {
+      ...policy.scheduling,
+      dateArithmetic: "local_calendar_days",
+      calendarProfile: profile,
+    },
   };
 }

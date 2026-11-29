@@ -51,6 +51,23 @@ describe("explicit calendar arithmetic", () => {
     });
   });
 
+  it("rejects ambiguous overlapping gaps without inventing a wall-time resolution", () => {
+    const overlapping = {
+      ...profile,
+      initialOffsetMinutes: 0,
+      transitions: [
+        { atMs: Date.UTC(2024, 5, 1, 0), offsetMinutes: 120 },
+        { atMs: Date.UTC(2024, 5, 1, 0, 30), offsetMinutes: 0 },
+        { atMs: Date.UTC(2024, 5, 1, 1), offsetMinutes: 120 },
+      ],
+    };
+    expect(validatePolicy(localPolicy(overlapping)).ok).toBe(true);
+    expect(addCalendarDays(Date.UTC(2024, 4, 31, 1, 30), 1, overlapping)).toEqual({
+      ok: false,
+      errors: [{ code: "CALENDAR_PROFILE_MISMATCH", field: "calendarProfile" }],
+    });
+  });
+
   it("rejects source or possible target coverage failures", () => {
     expect(addCalendarDays(profile.coverageStartMs - 1, 1, profile).ok).toBe(false);
     expect(addCalendarDays(Date.UTC(2024, 11, 30, 18), 1, profile)).toEqual({
@@ -69,11 +86,15 @@ describe("explicit calendar arithmetic", () => {
   });
 
   it("rejects offset arithmetic overflowing the supported domain", () => {
-    expect(validatePolicy(localPolicy({
-      ...profile,
-      coverageEndMs: MAX_INSTANT_MS,
-      initialOffsetMinutes: 1,
-      transitions: [],
-    })).ok).toBe(false);
+    expect(
+      validatePolicy(
+        localPolicy({
+          ...profile,
+          coverageEndMs: MAX_INSTANT_MS,
+          initialOffsetMinutes: 1,
+          transitions: [],
+        }),
+      ).ok,
+    ).toBe(false);
   });
 });
