@@ -48,7 +48,11 @@ function root(sequence: number, atMs = sequence): EligibleCreditedRetrieval {
   };
 }
 
-function correct(sequence: number, target: number, decisionVersion: number): CreditedDecisionCorrection {
+function correct(
+  sequence: number,
+  target: number,
+  decisionVersion: number,
+): CreditedDecisionCorrection {
   return {
     ...envelope,
     kind: "credited_decision_correction",
@@ -310,7 +314,7 @@ describe("canonical reconciliation", () => {
 });
 
 describe("deletion controls", () => {
-  it("retains missing targets and suppresses late observations regardless of evaluation clock", () => {
+  it("retains missing targets and suppresses late observations at any clock", () => {
     const deletion = remove(1, "practice-3");
     expect(replay([deletion], 0).controlEventIds).toEqual(["deletion-1"]);
     const late = practice(3, -5);
@@ -376,7 +380,10 @@ describe("deletion controls", () => {
 
 describe("bounded reconciliation", () => {
   it("resolves a maximum-size deep correction chain without recursion", () => {
-    const events = [root(0, 0), ...Array.from({ length: 9999 }, (_, i) => correct(i + 1, i, i + 2))];
+    const events = [
+      root(0, 0),
+      ...Array.from({ length: 9999 }, (_, i) => correct(i + 1, i, i + 2)),
+    ];
     const history = replay(events.reverse(), 10_000);
     expect(history.appliedEventIds).toEqual(["correction-9999"]);
     expect(history.controlEventIds).toHaveLength(9999);
