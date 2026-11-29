@@ -1,7 +1,7 @@
 # Source rights and licensing
 
-The manifest is private and marked `UNLICENSED`. The planning documents propose MIT; maintainers must approve the actual license, verify source ownership and contributor rights, and add the approved license and notices before publication.
+Retention uses Apache-2.0. See [LICENSE](../LICENSE) and [COPYRIGHT.md](../COPYRIGHT.md) for the terms and notices. The package manifest remains private until publication approval.
 
-Do not import private application code, learner records, protected evidence or material whose redistribution rights are unclear. Maintain provenance evidence and review third-party notices.
+Maintainers must verify source ownership, contributor rights and third-party notices before release. Keep provenance records for contributions. Do not import private application code, learner records or protected evidence.
 
-Public source availability is not a release or permission to redistribute the package. Do not add a license grant or publication workflow without explicit approval.
+See [contributing](../CONTRIBUTING.md) and [releasing](releasing.md).

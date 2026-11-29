@@ -7,6 +7,6 @@ Notable changes to Retention are recorded here. The format follows [Keep a Chang
 ### Added
 
 - Repository development instructions, contribution and security policies, issue and pull request templates.
-- Pinned TypeScript, pnpm, Biome, Vitest and tsdown toolchain, cross-platform CI, and initial architecture and distribution checks.
+- Pinned TypeScript, pnpm, Biome, Vitest and tsdown, with CI on Ubuntu and Windows and initial architecture and distribution checks.
+- Apache-2.0 license and copyright notice.
 
-No scheduler operations or published release are included yet.

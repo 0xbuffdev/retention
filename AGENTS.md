@@ -52,7 +52,7 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-Use `pnpm exec vitest run <test-path>` for a focused existing test. Run `pnpm check:architecture`, `pnpm build` and `pnpm verify:dist` as needed; run `pnpm verify:package` when the packed-consumer gate is implemented. Use the actual manifest; the packed-consumer gate is not configured until its owning work is complete. Report unavailable checks rather than claiming a pass.
+Use `pnpm exec vitest run <test-path>` for a focused existing test. Run `pnpm check:architecture`, `pnpm build` and `pnpm verify:dist` as needed; run `pnpm verify:package` when the packed-consumer gate is implemented. Check the manifest for available scripts. Report checks you could not run; packed-consumer verification belongs to release-candidate work.
 
 - Add positive, negative and boundary tests for every behavior change. Use independently derived golden vectors, seeded permutation/duplicate properties, advance/rebuild equivalence, calendar fold/gap/leap-day cases, correction/deletion replay, eligibility separation, ranking ties and resource-limit tests as relevant.
 - Use synthetic fixtures and private-data canaries, never actual learner records, credentials or restricted product material. Keep tests reproducible; do not weaken assertions, skip cases or relax architecture guards to obtain a pass.
@@ -62,5 +62,5 @@ Use `pnpm exec vitest run <test-path>` for a focused existing test. Run `pnpm ch
 
 - Prioritize nondeterminism, incorrect time arithmetic, invalid lifecycle acceptance, deleted-history resurrection, practice-to-credit leakage, policy/prefix mismatch, resource-bound bypasses, unsafe diagnostics, dependency violations and weakened gates. Include file/line, triggering condition, impact and a testable correction.
 - PRs must identify the ticket where applicable, requirement coverage, changes, tests and outstanding limitations. Do not mark tickets complete without required review, merge and acceptance evidence.
-- Keep the package private in its manifest until publication approval. Verify source rights and the approved license; preserve notices. RV-I04 requires the exact packed ESM/types artifact, explicit archive/export allowlists, and independent offline Node/TypeScript and browser consumers. Host integration and registry publication are separate gates.
+- Keep the package private in its manifest until publication approval. Preserve Apache-2.0 and copyright notices. Verify ownership and contributor rights before release. RV-I04 requires the exact packed ESM/types artifact, explicit archive/export allowlists, and independent offline Node/TypeScript and browser consumers. Host integration and registry publication are separate gates.
 - No merge, tag, publication, deployment, maintainer signing, relicensing or repository ownership/visibility change without explicit maintainer authorization.

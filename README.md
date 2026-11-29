@@ -1,10 +1,8 @@
 # Retention
 
-**Deterministic review scheduling for learning and long-term retention.**
+Retention is a review-scheduling engine for learning applications. It uses past learning observations and a review policy to decide what is due, when to revisit it and when to recommend further practice.
 
-Retention determines what to review, when to review it, and when further practice may be needed. It uses previous learning observations and configurable review policies to calculate spaced retrieval schedules, prioritize due material and recommend targeted practice.
-
-Use it to schedule vocabulary reviews, revisit mathematical concepts, reinforce programming skills or build review systems into learning applications. Retention works without a server, database, model provider or account. Applications retain ownership of their learning records and assessment decisions.
+Use it in a flashcard app, to revisit mathematical concepts or to reinforce programming skills. Retention works without a server, database, model provider or account. Applications retain ownership of their learning records and assessment decisions.
 
 > Status: in development. The design below describes the planned first release, `@0xbuff/retention@0.0.1`. Installation and usage instructions will accompany the implemented package.
 
@@ -12,18 +10,18 @@ Use it to schedule vocabulary reviews, revisit mathematical concepts, reinforce 
 
 Suppose a learner successfully recalls a concept on Monday. A review policy can schedule the next attempt for Tuesday, then increase the interval after each successful review. If the learner struggles, the policy can schedule an earlier retry or recommend additional practice.
 
-With an example interval policy of 1, 3, 7, 16 and 35 elapsed days, a learner who passes each review when due would follow this schedule:
+For example, with intervals of 1, 3, 7, 16 and 35 elapsed days, a learner who passes each review when due follows this schedule:
 
-| Retrieval succeeds on | Next review |
-| --- | --- |
-| Day 0 | Day 1 |
-| Day 1 | Day 4 |
-| Day 4 | Day 11 |
-| Day 11 | Day 27 |
-| Day 27 | Day 62 |
-| Day 62 | After the configured maintenance interval |
+| Retrieval succeeds on | Next review                               |
+| --------------------- | ----------------------------------------- |
+| Day 0                 | Day 1                                     |
+| Day 1                 | Day 4                                     |
+| Day 4                 | Day 11                                    |
+| Day 11                | Day 27                                    |
+| Day 27                | Day 62                                    |
+| Day 62                | After the configured maintenance interval |
 
-Practicing early does not advance an existing interval. A missed review follows the configured retry, restart and support rules. Applications choose their own intervals and maintenance policy; the example is not a universal learning standard.
+Practicing early does not advance an existing interval. A missed review follows the configured retry, restart and support rules. Choose intervals and maintenance rules appropriate to the material. This example is not a universal learning standard.
 
 ## Capabilities
 
@@ -34,7 +32,7 @@ Practicing early does not advance an existing interval. A missed review follows 
 - Replay of duplicated, reordered, corrected, revoked or deleted observations.
 - Optional advisory readiness based on independently admitted evidence.
 
-Calculations are reproducible for the same validated history, policy, algorithm revision and clock. Retention does not inspect answers, authenticate learners, issue grades, certify mastery or deliver notifications.
+Given the same validated history, policy, algorithm revision and clock, Retention produces the same result. Retention does not inspect answers, authenticate learners, issue grades, certify mastery or deliver notifications.
 
 ## Architecture
 
@@ -91,9 +89,9 @@ flowchart TD
     E -. Integrity failure .-> X
 ```
 
-Identical duplicate events have no effect. Conflicting identities and invalid correction chains produce typed failures. A corrected decision replaces the original observation instead of counting as another success. Deletion controls suppress affected history during replay; the application remains responsible for physical erasure and preventing obsolete histories from returning.
+Identical duplicate events have no effect. Conflicting identities and invalid correction chains produce typed failures. A correction replaces the original observation and contributes no extra success. Deletion controls suppress affected history during replay; the application remains responsible for physical erasure and preventing obsolete histories from returning.
 
-Full replay is the reference calculation. The initial advance operation verifies the previous projection identity and complete event prefix before rebuilding. Policy changes require explicit replay.
+Full replay is the reference calculation. The planned advance operation verifies the previous projection identity and complete event prefix before rebuilding. Policy changes require explicit replay.
 
 ### Readiness and evidence
 
@@ -115,21 +113,21 @@ Retention cannot establish whether evidence is authentic. The application admits
 
 ## Planned API
 
-| Operation | Purpose |
-| --- | --- |
-| `validatePolicy` | Validate and normalize a versioned policy. |
-| `validateEvents` | Validate event shape and scope. |
-| `rebuildReview` | Reconstruct review projections from complete history. |
-| `advanceReview` | Verify the prior identity and event prefix, then rebuild with new events. |
-| `evaluateReadiness` | Calculate advisory readiness from reconciled eligible evidence. |
-| `scheduleDue` | Select and rank due concepts. |
-| `explainReview` | Return structured reasons for a recommendation. |
+| Operation           | Purpose                                                                   |
+| ------------------- | ------------------------------------------------------------------------- |
+| `validatePolicy`    | Validate and normalize a versioned policy.                                |
+| `validateEvents`    | Validate event shape and scope.                                           |
+| `rebuildReview`     | Reconstruct review projections from complete history.                     |
+| `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |
+| `evaluateReadiness` | Calculate advisory readiness from reconciled eligible evidence.           |
+| `scheduleDue`       | Select and rank due concepts.                                             |
+| `explainReview`     | Return structured reasons for a recommendation.                           |
 
 The [review scheduling specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) defines the event schemas, policy fields, transition rules, resource limits and error behavior.
 
 ## Development
 
-The repository has a platform-neutral ESM package foundation. The scheduler is not implemented yet. Install Node.js 24+ and pnpm 11.2.2, then run:
+The repository has an ESM package foundation; scheduler implementation is pending. Install Node.js 24+ and pnpm 11.2.2, then run:
 
 ```sh
 corepack enable
@@ -145,4 +143,4 @@ To contribute before the first release, review the [architecture decision](https
 
 ## License
 
-MIT is the proposed license, pending approval and inclusion of the license file. The package remains private and unlicensed until the maintainers approve its source rights and license. See [source rights](docs/source-rights.md).
+Licensed under [Apache-2.0](LICENSE). See [source rights](docs/source-rights.md) for provenance and publication requirements.

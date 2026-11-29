@@ -1,6 +1,6 @@
 # Architecture
 
-Retention is a standalone review-scheduling engine. Its intended core accepts explicit policies, a clock and bounded scoped history, returning advisory projections without side effects. Consumers own admission, persistence, authorization and official decisions.
+Retention is a standalone review-scheduling engine. The planned engine takes an explicit policy, clock and bounded history for one scope and returns advisory projections without side effects. Consumers own admission, persistence, authorization and official decisions.
 
 ## Current layout
 
@@ -11,8 +11,8 @@ Retention is a standalone review-scheduling engine. Its intended core accepts ex
 
 ## Planned layers
 
-Contracts and validation feed canonical event lifecycle reconciliation, independent practice scheduling and eligible-only readiness. Due ranking consumes compatible projections. Time arithmetic consumes explicit calendar rules or elapsed milliseconds. Explanations are structured and do not run the scheduler.
+The replay layer validates and reconciles events before calculating practice schedules and eligible-only readiness separately. Due ranking consumes compatible projections. Time arithmetic consumes explicit calendar rules or elapsed milliseconds. Explanations are structured and do not run the scheduler.
 
 Keep lower layers independent of public orchestration and the root entry. No runtime dependencies, hidden clocks, randomness, locale services, network or filesystem. Do not add empty directories or speculative exports.
 
-The [canonical architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md), [specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) and [tickets](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) contain the target layout and contract; these planning documents may require organization access. This guide describes foundation, not completed scheduler behavior.
+The [canonical architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md), [specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) and [tickets](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) contain the target layout and contract; these planning documents may require organization access. Only the source foundation exists today.

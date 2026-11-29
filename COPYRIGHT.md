@@ -1,7 +1,7 @@
-# Source rights and licensing
+# Copyright and license
 
-Retention's source rights, copyright notices and license are subject to maintainer review. No open-source license grant has been approved in this repository. The development manifest is private and uses `UNLICENSED`.
+Copyright 2026 0xBUFF.
 
-Third-party development dependencies retain their respective licenses and notices.
+Retention is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for the full terms.
 
-See [source rights](docs/source-rights.md).
+Third-party dependencies retain their respective licenses and notices.

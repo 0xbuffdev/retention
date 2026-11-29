@@ -16,8 +16,8 @@ Use a focused branch and add reproducible positive, negative and boundary tests.
 
 ## Pull requests
 
-Explain intended behavior, relevant ticket or issue, requirement coverage and checks. Record the tested commit and anything not run. Use synthetic data and preserve the independent deterministic core. Contract changes require maintainer approval.
+Explain the change and link the relevant issue or ticket. Record the requirements covered, tested commit, checks and anything you could not run. Use synthetic data and preserve the independent deterministic core. Contract changes require maintainer approval.
 
 ## Source rights
 
-Licensing and contributor rights remain pending maintainer approval. Do not submit material you lack permission to distribute. Public repository access does not establish an open-source license grant. See [source rights](docs/source-rights.md).
+Contributions intentionally submitted for inclusion follow Section 5 of the [Apache License 2.0](LICENSE), unless explicitly stated otherwise or covered by a separate agreement. Do not submit material you lack permission to distribute. See [source rights](docs/source-rights.md).
