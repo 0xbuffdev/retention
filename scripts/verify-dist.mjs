@@ -42,6 +42,23 @@ const result = runtime.validatePolicy({
 if (!result.ok || result.value.scheduling.intervalsDays.join() !== "3,1") {
   throw new Error("Built policy validation failed.");
 }
+const candidatePolicy = runtime.validatePolicy({
+  ...result.value,
+  eligibility: {
+    eligibilityPolicyVersion: "v1",
+    minSuccesses: 3,
+    minSessions: 2,
+    minSpanMs: 86_400_000,
+    requireFresh: true,
+    maxHints: 0,
+    minLadder: 3,
+    onFailure: "reset",
+    onNonqualifying: "ignore",
+  },
+});
+if (!candidatePolicy.ok || candidatePolicy.value.eligibility?.minSessions !== 2) {
+  throw new Error("Built eligibility policy validation failed.");
+}
 const events = runtime.validateEvents("smoke", [
   {
     schemaVersion: 1,

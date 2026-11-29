@@ -31,6 +31,18 @@ export type SchedulingPolicy = SchedulingFields &
       }
   );
 
+export type EligibilityPolicy = {
+  readonly eligibilityPolicyVersion: string;
+  readonly minSuccesses: number;
+  readonly minSessions: number;
+  readonly minSpanMs: number;
+  readonly requireFresh: boolean;
+  readonly maxHints: number;
+  readonly minLadder: number;
+  readonly onFailure: "reset" | "ignore";
+  readonly onNonqualifying: "reset" | "ignore";
+};
+
 export type PriorityWeights = {
   readonly overdue: number;
   readonly support: number;
@@ -44,5 +56,6 @@ export type Policy = {
   readonly policyId: string;
   readonly policyVersion: string;
   readonly scheduling: SchedulingPolicy;
+  readonly eligibility?: EligibilityPolicy;
   readonly priority?: PriorityWeights;
 };

@@ -82,7 +82,7 @@ Retention cannot establish whether evidence is authentic. The application admits
 
 | Operation           | Purpose                                                                   |
 | ------------------- | ------------------------------------------------------------------------- |
-| `validatePolicy`    | Implemented: validate and normalize a versioned scheduling policy.        |
+| `validatePolicy`    | Implemented: validate scheduling and optional eligibility policy.         |
 | `validateEvents`    | Implemented: validate scoped events and detect identity conflicts.        |
 | `rebuildReview`     | Reconstruct review projections from complete history.                     |
 | `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |
@@ -96,7 +96,7 @@ The [review scheduling specification](https://github.com/0xbuffdev/context/blob/
 
 ## Development
 
-The repository has an ESM package foundation with policy and event validation, internal time arithmetic and canonical history reconciliation; scheduler implementation is pending. Install Node.js 24+ and pnpm 11.2.2, then run:
+The repository has an ESM package foundation with policy and event validation, internal time arithmetic, canonical history reconciliation and eligible-only qualification; scheduler and candidate aggregation are pending. Install Node.js 24+ and pnpm 11.2.2, then run:
 
 ```sh
 corepack enable

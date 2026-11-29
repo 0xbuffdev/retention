@@ -1,6 +1,7 @@
 import type {
   CalendarProfile,
   CalendarTransition,
+  EligibilityPolicy,
   Policy,
   PriorityWeights,
   SchedulingPolicy,
@@ -141,6 +142,74 @@ function scheduling(value: unknown): Result<SchedulingPolicy> {
     : result;
 }
 
+function eligibility(value: unknown): Result<EligibilityPolicy> {
+  const fields = record(value, [
+    "eligibilityPolicyVersion",
+    "minSuccesses",
+    "minSessions",
+    "minSpanMs",
+    "requireFresh",
+    "maxHints",
+    "minLadder",
+    "onFailure",
+    "onNonqualifying",
+  ]);
+  if (!fields) {
+    return invalid("eligibility");
+  }
+  const {
+    eligibilityPolicyVersion,
+    minSuccesses,
+    minSessions,
+    minSpanMs,
+    requireFresh,
+    maxHints,
+    minLadder,
+    onFailure,
+    onNonqualifying,
+  } = fields;
+  if (!identifier(eligibilityPolicyVersion)) {
+    return invalid("eligibilityPolicyVersion");
+  }
+  if (!integer(minSuccesses, 1, 1000)) {
+    return invalid("minSuccesses");
+  }
+  if (!integer(minSessions, 1, minSuccesses)) {
+    return invalid("minSessions");
+  }
+  if (!integer(minSpanMs, 0, Number.MAX_SAFE_INTEGER)) {
+    return invalid("minSpanMs");
+  }
+  if (typeof requireFresh !== "boolean") {
+    return invalid("requireFresh");
+  }
+  if (!integer(maxHints, 0, LIMITS.weight)) {
+    return invalid("maxHints");
+  }
+  if (!integer(minLadder, 0, LIMITS.weight)) {
+    return invalid("minLadder");
+  }
+  if (onFailure !== "reset" && onFailure !== "ignore") {
+    return invalid("onFailure");
+  }
+  if (onNonqualifying !== "reset" && onNonqualifying !== "ignore") {
+    return invalid("onNonqualifying");
+  }
+  return success(
+    Object.freeze({
+      eligibilityPolicyVersion,
+      minSuccesses,
+      minSessions,
+      minSpanMs: minSpanMs + 0,
+      requireFresh,
+      maxHints: maxHints + 0,
+      minLadder: minLadder + 0,
+      onFailure,
+      onNonqualifying,
+    }),
+  );
+}
+
 function priority(value: unknown): Result<PriorityWeights> {
   const fields = record(value, ["overdue", "support", "relation", "stage"]);
   if (!fields) {
@@ -168,12 +237,11 @@ function priority(value: unknown): Result<PriorityWeights> {
 // Closed schemas bound value traversal. Interval and transition lengths are checked before
 // reading entries; admitted strings fit the aggregate JSON limit. JavaScript key enumeration
 // can still cost more for malformed preconstructed objects (see the integration boundary).
-// Eligibility is deliberately not admitted until its owning validation ticket.
 export function validatePolicy(input: unknown): Result<Policy> {
   const fields = record(
     input,
     ["schemaVersion", "algorithmVersion", "policyId", "policyVersion", "scheduling"],
-    ["priority"],
+    ["eligibility", "priority"],
   );
   if (!fields) {
     return invalid("policy");
@@ -196,9 +264,20 @@ export function validatePolicy(input: unknown): Result<Policy> {
     policyVersion,
     scheduling: schedule.value,
   } as const;
-  if (!Object.hasOwn(fields, "priority")) {
-    return success(Object.freeze(base));
+  let normalized: Policy = base;
+  if (Object.hasOwn(fields, "eligibility")) {
+    const candidate = eligibility(fields.eligibility);
+    if (!candidate.ok) {
+      return candidate;
+    }
+    normalized = { ...normalized, eligibility: candidate.value };
   }
-  const weights = priority(fields.priority);
-  return weights.ok ? success(Object.freeze({ ...base, priority: weights.value })) : weights;
+  if (Object.hasOwn(fields, "priority")) {
+    const weights = priority(fields.priority);
+    if (!weights.ok) {
+      return weights;
+    }
+    normalized = { ...normalized, priority: weights.value };
+  }
+  return success(Object.freeze(normalized));
 }
