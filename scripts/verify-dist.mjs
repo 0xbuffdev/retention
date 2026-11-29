@@ -84,11 +84,24 @@ const replay = runtime.rebuildReview(result.value, "smoke", events.value, 0);
 if (!replay.ok || replay.value.concepts[0]?.dueAtMs !== 259_200_000) {
   throw new Error("Built replay failed.");
 }
-const advanced = runtime.advanceReview(result.value, "smoke", replay.value.identity, events.value, [], 0);
+const advanced = runtime.advanceReview(
+  result.value,
+  "smoke",
+  replay.value.identity,
+  events.value,
+  [],
+  0,
+);
 if (!advanced.ok || JSON.stringify(advanced.value) !== JSON.stringify(replay.value)) {
   throw new Error("Built advance failed.");
 }
-const candidate = runtime.evaluateReadiness(candidatePolicy.value, "smoke", "concept-1", events.value, 0);
+const candidate = runtime.evaluateReadiness(
+  candidatePolicy.value,
+  "smoke",
+  "concept-1",
+  events.value,
+  0,
+);
 if (!candidate.ok || candidate.value?.readiness !== "unknown") {
   throw new Error("Built readiness failed.");
 }

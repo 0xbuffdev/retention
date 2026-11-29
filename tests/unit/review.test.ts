@@ -68,7 +68,9 @@ function credit(sequence: number, atMs: number, sessionId = "session"): Eligible
 }
 
 function value<T>(
-  result: { readonly ok: true; readonly value: T } | { readonly ok: false; readonly errors: readonly unknown[] },
+  result:
+    | { readonly ok: true; readonly value: T }
+    | { readonly ok: false; readonly errors: readonly unknown[] },
 ): T {
   if (!result.ok) {
     throw new Error(JSON.stringify(result.errors));
@@ -87,9 +89,7 @@ function projection(events: unknown, nowMs = 100 * day, input: unknown = policy(
 
 describe("practice review transitions", () => {
   it("follows the independently derived progression and renews maintenance", () => {
-    const history = [0, 1, 4, 11, 27, 62, 92].map((at, sequence) =>
-      practice(sequence, at * day),
-    );
+    const history = [0, 1, 4, 11, 27, 62, 92].map((at, sequence) => practice(sequence, at * day));
     for (const [index, due] of [1, 4, 11, 27, 62, 92, 122].entries()) {
       const result = projection(history.slice(0, index + 1));
       expect(result.dueAtMs).toBe(due * day);
@@ -103,11 +103,7 @@ describe("practice review transitions", () => {
   });
 
   it("retains early due and stage, counts advisory passes and tracks unobserved attempts", () => {
-    const result = projection([
-      practice(0, 0),
-      practice(1, 1),
-      practice(2, 2, "not_observed"),
-    ]);
+    const result = projection([practice(0, 0), practice(1, 1), practice(2, 2, "not_observed")]);
     expect(result).toMatchObject({
       stageIndex: 0,
       dueAtMs: day,
@@ -137,11 +133,7 @@ describe("practice review transitions", () => {
   });
 
   it("restarts on short misses, recommends support at threshold and resets on pass", () => {
-    const events = [
-      practice(0, 0),
-      practice(1, 1, "fail"),
-      practice(2, 2, "fail"),
-    ];
+    const events = [practice(0, 0), practice(1, 1, "fail"), practice(2, 2, "fail")];
     expect(projection(events)).toMatchObject({
       scheduleState: "learning",
       stageIndex: null,
@@ -159,23 +151,27 @@ describe("practice review transitions", () => {
     });
   });
 
-  it.each(["restart", "support", "keep"] as const)("applies %s at final stage and maintenance", (action) => {
-    const input = policy([1]);
-    input.scheduling.longProbeAction = action;
-    for (const maintained of [false, true]) {
-      const events = maintained
-        ? [practice(0, 0), practice(1, day)]
-        : [practice(0, 0)];
-      const failed = [...events, practice(2, day + 1, "fail")];
-      expect(projection(failed, 100 * day, input)).toMatchObject({
-        stageIndex: action === "restart" ? null : 0,
-        scheduleState: action === "restart" ? "learning" : maintained ? "review_ready" : "reviewing",
-        dueAtMs: 2 * day + 1,
-        needsSupport: action === "support",
-      });
-      expect(projection([...failed, practice(3, day + 2)], 100 * day, input).needsSupport).toBe(false);
-    }
-  });
+  it.each(["restart", "support", "keep"] as const)(
+    "applies %s at final stage and maintenance",
+    (action) => {
+      const input = policy([1]);
+      input.scheduling.longProbeAction = action;
+      for (const maintained of [false, true]) {
+        const events = maintained ? [practice(0, 0), practice(1, day)] : [practice(0, 0)];
+        const failed = [...events, practice(2, day + 1, "fail")];
+        expect(projection(failed, 100 * day, input)).toMatchObject({
+          stageIndex: action === "restart" ? null : 0,
+          scheduleState:
+            action === "restart" ? "learning" : maintained ? "review_ready" : "reviewing",
+          dueAtMs: 2 * day + 1,
+          needsSupport: action === "support",
+        });
+        expect(projection([...failed, practice(3, day + 2)], 100 * day, input).needsSupport).toBe(
+          false,
+        );
+      }
+    },
+  );
 
   it("uses explicit calendar rules and rejects overflow without a partial projection", () => {
     const input = localPolicy();
@@ -227,7 +223,12 @@ describe("eligible-only readiness", () => {
 
   it("resets counts, timestamps and distinct sessions; ignores nonqualifying evidence", () => {
     const input = withEligibility();
-    const events = [credit(0, 0), credit(1, day, "second"), { ...credit(2, 2 * day), outcome: "fail" }, credit(3, 3 * day)];
+    const events = [
+      credit(0, 0),
+      credit(1, day, "second"),
+      { ...credit(2, 2 * day), outcome: "fail" },
+      credit(3, 3 * day),
+    ];
     expect(projection(events, 100 * day, input).candidate).toMatchObject({
       qualifyingSuccesses: 1,
       distinctSessions: 1,
@@ -236,7 +237,9 @@ describe("eligible-only readiness", () => {
       qualifyingSpanMs: 0,
     });
     const hinted = { ...credit(2, 2 * day), hints: 1 };
-    expect(projection([events[0], events[1], hinted], 100 * day, input).candidate?.qualifyingSuccesses).toBe(2);
+    expect(
+      projection([events[0], events[1], hinted], 100 * day, input).candidate?.qualifyingSuccesses,
+    ).toBe(2);
     input.eligibility.onNonqualifying = "reset";
     expect(projection([events[0], events[1], hinted], 100 * day, input).candidate).toMatchObject({
       qualifyingSuccesses: 0,
@@ -322,7 +325,9 @@ describe("full replay, advance and explanations", () => {
       { code: "EVENT_DELETION" },
     ]);
     expect(JSON.stringify(explanation)).not.toContain("private-canary");
-    expect(explainReview({ ...deleted, lifecycleReasons: [{ code: "private-canary" }] }).ok).toBe(false);
+    expect(explainReview({ ...deleted, lifecycleReasons: [{ code: "private-canary" }] }).ok).toBe(
+      false,
+    );
   });
 
   it("matches reference replay on permutations, duplicates and a late effective append", () => {
@@ -331,8 +336,12 @@ describe("full replay, advance and explanations", () => {
     const added = [credit(2, 0, "second"), practice(3, 4 * day)];
     const first = value(rebuildReview(input, scope, previous, 2 * day));
     const expected = value(rebuildReview(input, scope, [...previous, ...added], 4 * day));
-    expect(value(advanceReview(input, scope, first.identity, previous, added, 4 * day))).toEqual(expected);
-    expect(value(rebuildReview(input, scope, [...added, ...previous, ...previous], 4 * day))).toEqual(expected);
+    expect(value(advanceReview(input, scope, first.identity, previous, added, 4 * day))).toEqual(
+      expected,
+    );
+    expect(
+      value(rebuildReview(input, scope, [...added, ...previous, ...previous], 4 * day)),
+    ).toEqual(expected);
     expect(Object.isFrozen(expected.concepts)).toBe(true);
     expect(Object.isFrozen(expected.concepts[0]?.reasons)).toBe(true);
   });

@@ -2,20 +2,13 @@ import type { ReviewControl } from "../contracts/events";
 import type { ReasonCode, ReviewReason } from "../contracts/projections";
 
 export function lifecycleReasons(controls: readonly ReviewControl[]): readonly ReviewReason[] {
-  return Object.freeze(
-    controls.map((control): ReviewReason => {
-      switch (control.kind) {
-        case "credited_decision_correction":
-          return Object.freeze({ code: "CREDIT_CORRECTION" });
-        case "credited_decision_revocation":
-          return Object.freeze({ code: "CREDIT_REVOCATION" });
-        case "review_event_deletion":
-          return Object.freeze({ code: "EVENT_DELETION" });
-        case "review_scope_deletion":
-          return Object.freeze({ code: "SCOPE_DELETION" });
-      }
-    }),
-  );
+  const codes = {
+    credited_decision_correction: "CREDIT_CORRECTION",
+    credited_decision_revocation: "CREDIT_REVOCATION",
+    review_event_deletion: "EVENT_DELETION",
+    review_scope_deletion: "SCOPE_DELETION",
+  } as const;
+  return Object.freeze(controls.map((control) => normalizedReason(codes[control.kind])));
 }
 
 // Only fixed codes and their documented numeric arguments can leave the explanation boundary.

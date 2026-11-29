@@ -87,7 +87,7 @@ Retention cannot establish whether evidence is authentic. The application admits
 | `rebuildReview`     | Reconstruct review projections from complete history.                     |
 | `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |
 | `evaluateReadiness` | Calculate advisory readiness from reconciled eligible evidence.           |
-| `scheduleDue`       | Planned: select and rank due concepts.                                             |
+| `scheduleDue`       | Planned: select and rank due concepts.                                    |
 | `explainReview`     | Return structured reasons for a recommendation.                           |
 
 Due ranking is the remaining planned public operation. See [policy validation](docs/policies.md), [event validation](docs/events.md) and [replay and readiness](docs/replay.md) for implemented behavior and limitations.

@@ -1,5 +1,9 @@
 import type { ReconciledObservation } from "../contracts/events";
-import type { CandidateProjection, ConceptProjection, ReviewResult } from "../contracts/projections";
+import type {
+  CandidateProjection,
+  ConceptProjection,
+  ReviewResult,
+} from "../contracts/projections";
 import type { Result } from "../contracts/results";
 import { failure, success } from "../errors";
 import { policyIdentity } from "../events/identity";
