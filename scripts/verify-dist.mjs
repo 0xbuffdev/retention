@@ -19,7 +19,8 @@ for (const name of expected) {
 }
 const runtime = await import(pathToFileURL(resolve(entry.import)).href);
 if (
-  Object.keys(runtime).join() !== "validatePolicy" ||
+  Object.keys(runtime).sort().join() !== "validateEvents,validatePolicy" ||
+  typeof runtime.validateEvents !== "function" ||
   typeof runtime.validatePolicy !== "function"
 ) {
   throw new Error("Unexpected runtime exports.");
@@ -40,5 +41,21 @@ const result = runtime.validatePolicy({
 });
 if (!result.ok || result.value.scheduling.intervalsDays.join() !== "3,1") {
   throw new Error("Built policy validation failed.");
+}
+const events = runtime.validateEvents("smoke", [
+  {
+    schemaVersion: 1,
+    scopeId: "smoke",
+    eventId: "event-1",
+    sequence: 0,
+    atMs: 0,
+    kind: "practice_observation",
+    conceptId: "concept-1",
+    sessionId: "session-1",
+    outcome: "pass",
+  },
+]);
+if (!events.ok || events.value.length !== 1 || events.value[0].kind !== "practice_observation") {
+  throw new Error("Built event validation failed.");
 }
 console.log("Distribution exports and ESM import verified.");
