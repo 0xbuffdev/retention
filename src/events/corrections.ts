@@ -67,9 +67,11 @@ export function resolveCreditChains(
     if (!chain) {
       return failure("MISSING_CORRECTION_TARGET", "supersedesDecisionId");
     }
+    const active = chain.active;
     if (
+      active === null ||
       chain.root.conceptId !== event.conceptId ||
-      chain.active?.creditDecisionId !== event.supersedesDecisionId
+      active.creditDecisionId !== event.supersedesDecisionId
     ) {
       return failure("INVALID_CORRECTION", "supersedesDecisionId");
     }
@@ -82,8 +84,8 @@ export function resolveCreditChains(
       return failure("INVALID_CORRECTION", "replacementDecisionId");
     }
     if (
-      chain.active.decisionVersion === Number.MAX_SAFE_INTEGER ||
-      event.decisionVersion !== chain.active.decisionVersion + 1
+      active.decisionVersion === Number.MAX_SAFE_INTEGER ||
+      event.decisionVersion !== active.decisionVersion + 1
     ) {
       return failure("INVALID_CORRECTION", "decisionVersion");
     }
