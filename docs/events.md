@@ -33,6 +33,8 @@ A scope may contain at most 20,000 raw entries, 10,000 distinct events and 1,000
 
 Canonical duplicates collapse to their first occurrence, independent of object key order. Different content under one event ID or different IDs sharing a sequence produce a typed failure. No chronological order is implied by the returned array.
 
-Validation does not authenticate credited evidence, resolve correction chains, enforce target existence, apply deletion records, filter future observations or check history completeness. Those history-dependent checks are handled by the [internal reconciliation layer](replay.md), not this public validator. The host owns evidence admission, durable sequencing, authorization, storage and physical erasure. Bound serialized inputs before materializing them; the validator is not a sandbox for proxies or hostile JavaScript.
+Validation does not resolve credit targets or correction chains, apply deletion controls or handle future events. The [internal reconciliation layer](replay.md) checks credited decision target integrity, resolves chains and deletion semantics, and handles future events. Missing deletion targets remain valid tombstones.
+
+Neither validation nor reconciliation authenticates evidence or proves history completeness. The host certifies complete relevant history and owns evidence admission, durable sequencing, authorization, storage and physical erasure. Bound serialized inputs before materializing them; the validator is not a sandbox for proxies or hostile JavaScript.
 
 See the [review scheduling specification](https://github.com/0xbuffdev/context/blob/main/repos/retention/specs/0001-review-scheduling.md) for the complete contract.
