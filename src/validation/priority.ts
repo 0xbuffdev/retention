@@ -41,7 +41,9 @@ export function validateRankingReview(
       (concept.scheduleState === "review_ready" && concept.stageIndex !== lastStage) ||
       (concept.candidate !== undefined) !== (policy.eligibility !== undefined) ||
       (concept.dueAtMs === null &&
-        (concept.needsSupport || concept.consecutiveMisses !== 0 || concept.advisorySuccesses !== 0)) ||
+        (concept.needsSupport ||
+          concept.consecutiveMisses !== 0 ||
+          concept.advisorySuccesses !== 0)) ||
       (concept.stageIndex !== null && concept.advisorySuccesses === 0) ||
       (concept.dueAtMs !== null && concept.advisorySuccesses + concept.consecutiveMisses === 0)
     ) {

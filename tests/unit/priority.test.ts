@@ -69,7 +69,9 @@ describe("due ranking", () => {
       edge("prerequisite", "A", "b"),
     ];
     const result = value(scheduleDue(input, scope, review, now, relations));
-    expect(result.map(({ conceptId, score, features }) => ({ conceptId, score, features }))).toEqual([
+    expect(
+      result.map(({ conceptId, score, features }) => ({ conceptId, score, features })),
+    ).toEqual([
       { conceptId: "C", score: 41, features: { overdue: 8, support: 1, relation: 1, stage: 0 } },
       { conceptId: "A", score: 27, features: { overdue: 7, support: 0, relation: 2, stage: 1 } },
       { conceptId: "b", score: 18, features: { overdue: 5, support: 0, relation: 1, stage: 1 } },

@@ -16,12 +16,12 @@ if (review.ok) {
 
 Only concepts whose due time is at or before the clock are selected. Each recommendation contains its concept ID, due time, recommendation kind, integer score, four features and fixed numeric reasons in feature order:
 
-| Feature | Value |
-| --- | --- |
-| overdue | Whole elapsed days overdue, capped at 3650 |
-| support | 1 if support is needed; otherwise 0 |
+| Feature  | Value                                         |
+| -------- | --------------------------------------------- |
+| overdue  | Whole elapsed days overdue, capped at 3650    |
+| support  | 1 if support is needed; otherwise 0           |
 | relation | Distinct related due concepts, capped at 1000 |
-| stage | Stage index plus one, or 0 before a stage |
+| stage    | Stage index plus one, or 0 before a stage     |
 
 The score is the sum of each feature multiplied by its policy weight. Omitting priority gives all four weights zero. Results sort by descending score, ascending due time, then ascending ASCII concept ID. The optional limit (0–1000) applies after ranking; omitted means all due.
 
