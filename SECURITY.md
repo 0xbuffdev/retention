@@ -4,7 +4,7 @@ Report vulnerabilities involving malformed event or policy acceptance, cross-sco
 
 ## Supported versions
 
-Retention has no published release yet. Maintainers prioritize reproducible reports against the current source. No fixed response time, backport schedule or bug bounty is promised.
+Maintainers prioritize reproducible reports against the latest published version and current source. See [releases](https://github.com/0xbuffdev/retention/releases) for published versions. There is no fixed response time, backport schedule or bug bounty.
 
 ## Reporting a vulnerability
 

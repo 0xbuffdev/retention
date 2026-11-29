@@ -12,7 +12,7 @@ pnpm install --frozen-lockfile
 pnpm check
 ```
 
-Use a focused branch and add reproducible positive, negative and boundary tests. The check runs architecture, TypeScript, Biome, Vitest and distribution verification. See [development](docs/development.md) and [repository instructions](AGENTS.md).
+Use a focused branch and add reproducible positive, negative and boundary tests. The check covers architecture, TypeScript, Biome, Vitest, the build and independent packed consumers. See [development](docs/development.md) and [repository instructions](AGENTS.md).
 
 ## Pull requests
 

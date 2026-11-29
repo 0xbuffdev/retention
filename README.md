@@ -1,12 +1,10 @@
 # Retention
 
-[![CI](https://github.com/0xbuffdev/retention/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xbuffdev/retention/actions/workflows/ci.yml) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/0xbuffdev/retention/blob/main/LICENSE)
+[![CI](https://github.com/0xbuffdev/retention/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/0xbuffdev/retention/actions/workflows/ci.yml) [![npm](https://img.shields.io/npm/v/@0xbuff/retention)](https://www.npmjs.com/package/@0xbuff/retention) [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](https://github.com/0xbuffdev/retention/blob/main/LICENSE)
 
-Retention is a review-scheduling engine for learning applications. It uses past learning observations and a review policy to decide what is due, when to revisit it and when to recommend further practice.
+Retention is a review-scheduling engine for learning applications. Given a review policy and a history of learning observations, it calculates what is due, when to revisit each concept and when a learner needs more practice.
 
-Use it in a flashcard app, to revisit mathematical concepts or to reinforce programming skills. Retention works without a server, database, model provider or account. Applications retain ownership of their learning records and assessment decisions.
-
-Retention has no runtime dependencies. It is available on [npm](https://www.npmjs.com/package/@0xbuff/retention).
+Use Retention in a flashcard app or to schedule reviews of mathematical concepts and programming skills. It has no runtime dependencies and requires no server, database, model provider or account. Applications own their learning records and assessment decisions.
 
 ## Installation
 
@@ -145,8 +143,8 @@ Retention cannot establish whether evidence is authentic. The application admits
 
 | Operation           | Purpose                                                                   |
 | ------------------- | ------------------------------------------------------------------------- |
-| `validatePolicy`    | validate scheduling and optional eligibility policy.                      |
-| `validateEvents`    | validate scoped events and detect identity conflicts.                     |
+| `validatePolicy`    | Validate scheduling and optional eligibility policy.                      |
+| `validateEvents`    | Validate scoped events and detect identity conflicts.                     |
 | `rebuildReview`     | Reconstruct review projections from complete history.                     |
 | `advanceReview`     | Verify the prior identity and event prefix, then rebuild with new events. |
 | `evaluateReadiness` | Calculate advisory readiness from reconciled eligible evidence.           |
@@ -173,9 +171,7 @@ pnpm check
 
 The check covers architecture, TypeScript, Biome, Vitest, distribution verification and independent offline package installation. CI also exercises the packed library in Chromium. See [development](https://github.com/0xbuffdev/retention/blob/main/docs/development.md), [contributing](https://github.com/0xbuffdev/retention/blob/main/CONTRIBUTING.md) and the [security policy](https://github.com/0xbuffdev/retention/blob/main/SECURITY.md).
 
-See the [source architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md) for the repository layout, module dependencies, build configuration and testing conventions. The [implementation tickets](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) track progress toward the first release, including independent Node.js and browser consumer checks.
-
-To contribute before the first release, review the [architecture decision](https://github.com/0xbuffdev/context/blob/main/repos/retention/adr/0001-deterministic-scheduling.md) and [implementation plan](https://github.com/0xbuffdev/context/tree/main/repos/retention), then use the repository's [issue tracker](https://github.com/0xbuffdev/retention/issues) for questions or proposed changes.
+The [repository architecture guide](https://github.com/0xbuffdev/retention/blob/main/docs/architecture.md) describes the module boundaries. Maintainers can consult the [source architecture](https://github.com/0xbuffdev/context/blob/main/repos/retention/architecture.md), [architecture decision](https://github.com/0xbuffdev/context/blob/main/repos/retention/adr/0001-deterministic-scheduling.md) and [ticket records](https://github.com/0xbuffdev/context/blob/main/repos/retention/tickets.md) for contract decisions and release evidence. These records may require organization access. Use the [issue tracker](https://github.com/0xbuffdev/retention/issues) for questions or proposed changes.
 
 ## License
 

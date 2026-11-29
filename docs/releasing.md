@@ -1,6 +1,6 @@
 # Release policy
 
-Retention is published as `@0xbuff/retention`. The manifest targets public npm access. No automatic publication workflow is configured.
+Retention is published as [`@0xbuff/retention`](https://www.npmjs.com/package/@0xbuff/retention). Maintainers publish approved archives to the public npm registry. CI does not publish automatically.
 
 ## Verify the candidate
 
@@ -16,13 +16,13 @@ The package check packs the built files with npm, checks the exact archive allow
 
 On Linux with Chromium or Google Chrome installed, set `RETENTION_BROWSER` to the browser executable before running the checks. CI exercises the same installed module in Chromium over a loopback-only HTTP server, with a content security policy blocking external resources. Record the actual browser version. Browser compatibility claims are limited to tested versions.
 
-CI retains the tested tarball and an evidence record (source SHA, archive SHA-256 and SHA-512 integrity, runtime versions, file list and consumer checks). The artifact is the candidate; rebuilding later creates a new candidate requiring verification.
+CI retains the tested tarball and an evidence record (source SHA, archive SHA-256 and SHA-512 integrity, runtime versions, file list and consumer checks). Publish the archive that passed these checks. A new build produces another candidate and requires its own verification.
 
 ## Release approval
 
 Before accepting a candidate, review all library acceptance cases, the exact source, the package artifact, security and source rights. Record verified runtime versions and limitations. Confirm ownership and contributor rights, license and notices, registry scope access and version availability. The maintainer must authorize publication separately. CI never publishes, tags or signs a release.
 
-Host admission, authorization, grade invariance, deletion, delivery and stale-generation tests belong to a later integration.
+Applications are responsible for testing admission, authorization, grade invariance, deletion, delivery and stale-generation rejection in their own integrations.
 
 ## Verify publication
 
