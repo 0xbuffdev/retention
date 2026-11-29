@@ -20,11 +20,7 @@ export type ReconciledHistory = {
 };
 
 /** Internal full-history reconciliation. No policy, projection or admission decision is produced. */
-export function reconcile(
-  scopeId: unknown,
-  input: unknown,
-  nowMs: unknown,
-): Result<ReconciledHistory> {
+export function reconcile(scopeId: unknown, input: unknown, nowMs: unknown): Result<ReconciledHistory> {
   if (!identifier(scopeId)) {
     return failure("INVALID_EVENT", "scopeId");
   }
@@ -36,10 +32,11 @@ export function reconcile(
   if (!clock.ok) {
     return clock;
   }
+  const evaluatedAtMs = clock.value;
   const events = [...validated.value].sort(compareSequence);
 
   // Validate the entire decision history even when a deletion would suppress its output.
-  const credit = resolveCreditChains(events, clock.value);
+  const credit = resolveCreditChains(events, evaluatedAtMs);
   if (!credit.ok) {
     return credit;
   }
@@ -55,7 +52,7 @@ export function reconcile(
     if (
       !rootEventIds.has(rootEventId) &&
       observation.sequence > throughSequence &&
-      observation.atMs <= clock.value
+      observation.atMs <= evaluatedAtMs
     ) {
       observations.push(observation);
     }
@@ -76,7 +73,7 @@ export function reconcile(
   return success(
     Object.freeze({
       scopeId,
-      evaluatedAtMs: clock.value,
+      evaluatedAtMs,
       observations: Object.freeze(observations),
       appliedEventIds: Object.freeze(observations.map((event) => event.eventId)),
       controls: Object.freeze(controls),
