@@ -14,3 +14,4 @@ Notable changes to Retention are recorded here. The format follows [Keep a Chang
 - Internal full-history reconciliation, including credited decision replacement and revocation, deletion controls, deterministic replay ordering and canonical history watermarks.
 - Optional versioned eligibility-policy validation and internal eligible-only qualification with reset or ignore classification.
 - Public full-history review rebuild and complete-prefix advance, practice scheduling, eligible-only candidate readiness and structured explanations.
+- Public due ranking with bounded weighted features, validated concept relations and deterministic limits.

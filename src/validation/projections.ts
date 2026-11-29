@@ -364,7 +364,10 @@ function readConcept(
 }
 
 /** Validate closed result shapes and bounded derived values, not evidence or replay correctness. */
-export function validateReviewResult(input: unknown): Result<ReviewResult> {
+export function validateReviewResult(
+  input: unknown,
+  allowUnorderedConcepts = false,
+): Result<ReviewResult> {
   const fields = record(input, [
     "identity",
     "concepts",
@@ -406,15 +409,20 @@ export function validateReviewResult(input: unknown): Result<ReviewResult> {
   let remaining = maxReasons - lifecycle.value.length;
   const concepts: ConceptProjection[] = [];
   let previousId: string | null = null;
+  const seen = new Set<string>();
   for (const entry of entries) {
     const result = readConcept(entry, identity.value.evaluatedAtMs, remaining);
     if (!result.ok) {
       return result;
     }
     const concept = result.value;
-    if (previousId !== null && concept.conceptId <= previousId) {
+    if (
+      seen.has(concept.conceptId) ||
+      (!allowUnorderedConcepts && previousId !== null && concept.conceptId <= previousId)
+    ) {
       return invalid("conceptId");
     }
+    seen.add(concept.conceptId);
     previousId = concept.conceptId;
     remaining -= concept.reasons.length + (concept.candidate?.reasons.length ?? 0);
     concepts.push(concept);

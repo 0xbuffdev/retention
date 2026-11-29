@@ -21,11 +21,11 @@ const result = validatePolicy({
 });
 ```
 
-All scheduling fields are required. Interval order is preserved. Intervals, retry and maintenance are integers from 1 to 3650 days; there must be 1 to 64 intervals. Support activates at the authored miss threshold (1 to 1000). The optional `priority` object accepts all four integer weights `overdue`, `support`, `relation`, and `stage` (0 to 1000). Ranking is not implemented yet. Policy identifiers and version identifiers are bounded ASCII identifiers.
+All scheduling fields are required. Interval order is preserved. Intervals, retry and maintenance are integers from 1 to 3650 days; there must be 1 to 64 intervals. Support activates at the authored miss threshold (1 to 1000). The optional `priority` object accepts all four integer weights `overdue`, `support`, `relation`, and `stage` (0 to 1000). Omitting priority sets all ranking weights to zero. See [due ranking](priority.md). Policy identifiers and version identifiers are bounded ASCII identifiers.
 
 For `local_calendar_days`, include `scheduling.calendarProfile` with `zoneId`, `rulesVersion`, `coverageStartMs`, `coverageEndMs`, `initialOffsetMinutes` and `transitions`. Each transition has `atMs` and `offsetMinutes`. Coverage ends exclusively. Offsets are integer minutes in ±1440; transitions are strictly ordered and inside coverage. The caller supplies the rules; no system timezone data is consulted. The entire possible target window must be covered, including the shifted target when resolving a gap. Folds choose the earliest valid instant.
 
-Elapsed arithmetic uses exactly 86,400,000 milliseconds per day. Local arithmetic adds civil days to a local wall-time scalar before resolving the offset. Internal time helpers are not public APIs. Public replay enforces policy identity when advancing. Ranking remains planned.
+Elapsed arithmetic uses exactly 86,400,000 milliseconds per day. Local arithmetic adds civil days to a local wall-time scalar before resolving the offset. Internal time helpers are not public APIs. Public replay enforces policy identity when advancing.
 
 ## Optional eligibility
 

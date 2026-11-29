@@ -23,6 +23,12 @@ export type {
   SchedulingPolicy,
 } from "./contracts/policies";
 export type {
+  ConceptRelation,
+  DueRecommendation,
+  PriorityFeatures,
+  PriorityReason,
+} from "./contracts/priority";
+export type {
   CandidateProjection,
   CandidateReadiness,
   ConceptExplanation,
@@ -39,6 +45,7 @@ export type {
 } from "./contracts/projections";
 export type { Diagnostic, ErrorCode, Result } from "./contracts/results";
 export type { AlgorithmVersion, SchemaVersion } from "./contracts/versions";
+export { scheduleDue } from "./priority/rank";
 export { advanceReview } from "./replay/advance";
 export { explainReview } from "./replay/explain";
 export { evaluateReadiness, rebuildReview } from "./replay/rebuild";
