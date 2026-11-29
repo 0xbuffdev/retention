@@ -68,3 +68,11 @@ export type CreditControl = CreditedDecisionCorrection | CreditedDecisionRevocat
 export type DeletionControl = ReviewEventDeletion | ReviewScopeDeletion;
 export type ReviewControl = CreditControl | DeletionControl;
 export type ReviewEvent = ReviewObservation | ReviewControl;
+
+// Derived observations retain root time and sequence. A replacement uses its control event ID
+// and current decision version; it is not a new serialized root event.
+export type ReconciledCreditedObservation = Omit<EligibleCreditedRetrieval, "decisionVersion"> & {
+  readonly decisionVersion: number;
+};
+
+export type ReconciledObservation = PracticeObservation | ReconciledCreditedObservation;
