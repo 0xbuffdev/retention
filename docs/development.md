@@ -18,7 +18,7 @@ pnpm check
 | `pnpm test:watch`         | Watch tests during development.                              |
 | `pnpm build`              | Build ESM and declarations and verify distribution.          |
 | `pnpm verify:dist`        | Check existing distribution and root exports.                |
-| `pnpm verify:package`     | Check the archive and independent installed consumers.      |
+| `pnpm verify:package`     | Check the archive and independent installed consumers.       |
 | `pnpm check`              | Run quality checks, build and packed consumer verification.  |
 
 CI runs the same commands on Ubuntu and Windows. The export-boundary test checks that the entry point exposes only implemented operations. Update the expected export list when maintainers approve an API change. Keep the boundary test.
