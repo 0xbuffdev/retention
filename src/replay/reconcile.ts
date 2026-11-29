@@ -5,8 +5,9 @@ import { resolveCreditChains } from "../events/corrections";
 import { resolveDeletions } from "../events/deletions";
 import { compareObservations, compareSequence } from "../events/ordering";
 import { validateClock } from "../validation/clock";
-import { validateEvents } from "../validation/events";
+import { validateEventsWithBudget } from "../validation/events";
 import { identifier } from "../validation/limits";
+import { StringBudget } from "../validation/string-budget";
 import { historyWatermark } from "./watermark";
 
 export type ReconciledHistory = {
@@ -25,11 +26,12 @@ export function reconcile(
   scopeId: unknown,
   input: unknown,
   nowMs: unknown,
+  budget = new StringBudget(),
 ): Result<ReconciledHistory> {
   if (!identifier(scopeId)) {
     return failure("INVALID_EVENT", "scopeId");
   }
-  const validated = validateEvents(scopeId, input);
+  const validated = validateEventsWithBudget(scopeId, input, budget);
   if (!validated.ok) {
     return validated;
   }

@@ -11,8 +11,9 @@ import { lifecycleReasons } from "../explanation/reasons";
 import { projectCandidate } from "../readiness/candidate";
 import { isEligibleObservation } from "../readiness/qualification";
 import { projectPractice } from "../scheduling/transitions";
-import { identifier } from "../validation/limits";
+import { identifier, LIMITS } from "../validation/limits";
 import { validatePolicy } from "../validation/policies";
+import { StringBudget } from "../validation/string-budget";
 import { reconcile } from "./reconcile";
 
 export function rebuildReview(
@@ -21,11 +22,24 @@ export function rebuildReview(
   events: unknown,
   nowMs: unknown,
 ): Result<ReviewResult> {
+  return rebuildWithBudget(inputPolicy, scopeId, events, nowMs, new StringBudget());
+}
+
+export function rebuildWithBudget(
+  inputPolicy: unknown,
+  scopeId: unknown,
+  events: unknown,
+  nowMs: unknown,
+  budget: StringBudget,
+): Result<ReviewResult> {
   const policy = validatePolicy(inputPolicy);
   if (!policy.ok) {
     return policy;
   }
-  const history = reconcile(scopeId, events, nowMs);
+  if (!budget.consumePolicy(policy.value)) {
+    return failure("RESOURCE_LIMIT_EXCEEDED", "events", LIMITS.aggregateStringLength);
+  }
+  const history = reconcile(scopeId, events, nowMs, budget);
   if (!history.ok) {
     return history;
   }
@@ -91,7 +105,11 @@ export function evaluateReadiness(
   if (!identifier(conceptId)) {
     return failure("INVALID_EVENT", "conceptId");
   }
-  const history = reconcile(scopeId, events, nowMs);
+  const budget = new StringBudget();
+  if (!budget.consumePolicy(policy.value) || !budget.consume(conceptId)) {
+    return failure("RESOURCE_LIMIT_EXCEEDED", "events", LIMITS.aggregateStringLength);
+  }
+  const history = reconcile(scopeId, events, nowMs, budget);
   if (!history.ok) {
     return history;
   }

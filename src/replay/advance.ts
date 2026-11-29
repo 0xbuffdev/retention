@@ -6,7 +6,8 @@ import { validateClock } from "../validation/clock";
 import { array, arrayLength, LIMITS } from "../validation/limits";
 import { validatePolicy } from "../validation/policies";
 import { validateProjectionIdentity } from "../validation/projections";
-import { rebuildReview } from "./rebuild";
+import { StringBudget } from "../validation/string-budget";
+import { rebuildReview, rebuildWithBudget } from "./rebuild";
 
 export function advanceReview(
   inputPolicy: unknown,
@@ -62,5 +63,9 @@ export function advanceReview(
     return failure("REBUILD_REQUIRED", "previousEvents");
   }
   // Validate raw combined bounds, identities and lifecycle again using the reference operation.
-  return rebuildReview(policy.value, scopeId, [...prior, ...added], clock.value);
+  const budget = new StringBudget();
+  if (!budget.consume(previous.value.algorithmVersion, previous.value.scopeId)) {
+    return failure("RESOURCE_LIMIT_EXCEEDED", "events", LIMITS.aggregateStringLength);
+  }
+  return rebuildWithBudget(policy.value, scopeId, [...prior, ...added], clock.value, budget);
 }

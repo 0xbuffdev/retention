@@ -22,28 +22,8 @@ export function validateRankingReview(
   if (!isInstant(nowMs)) {
     return failure("INVALID_TIMESTAMP", "nowMs");
   }
-  const { scheduling, eligibility } = policy;
-  if (
-    !budget.consume(
-      scopeId,
-      policy.algorithmVersion,
-      policy.policyId,
-      policy.policyVersion,
-      scheduling.longProbeAction,
-      scheduling.dateArithmetic,
-    ) ||
-    (scheduling.dateArithmetic === "local_calendar_days" &&
-      !budget.consume(
-        scheduling.calendarProfile.zoneId,
-        scheduling.calendarProfile.rulesVersion,
-      )) ||
-    (eligibility &&
-      !budget.consume(
-        eligibility.eligibilityPolicyVersion,
-        eligibility.onFailure,
-        eligibility.onNonqualifying,
-      ))
-  ) {
+  const { scheduling } = policy;
+  if (!budget.consume(scopeId) || !budget.consumePolicy(policy)) {
     return failure("RESOURCE_LIMIT_EXCEEDED", "policy", LIMITS.aggregateStringLength);
   }
   const review = validateReviewResult(input, true, budget);
