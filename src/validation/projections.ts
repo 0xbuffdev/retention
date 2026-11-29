@@ -328,7 +328,7 @@ function readConcept(
   if (!reasons.ok) {
     return reasons;
   }
-  const base = {
+  const base: ConceptProjection = {
     conceptId,
     scheduleState,
     stageIndex,
