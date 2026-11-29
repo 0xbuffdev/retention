@@ -1,6 +1,6 @@
 # Releasing Retention
 
-Retention is published as [`@0xbuff/retention`](https://www.npmjs.com/package/@0xbuff/retention). Releases use Semantic Versioning. Pin tested versions before 1.0.0. Maintainers publish approved archives through npm; CI does not publish automatically.
+Retention is published as [`@0xbuff/retention`](https://www.npmjs.com/package/@0xbuff/retention). Releases use Semantic Versioning. Pin tested versions before 1.0.0. A protected manual workflow stages the approved archive using npm trusted publishing. A maintainer approves publication separately.
 
 ## Prepare a release
 
@@ -11,6 +11,8 @@ corepack enable
 pnpm install --frozen-lockfile
 pnpm check
 ```
+
+On Ubuntu, run `pnpm check:release-preflight` with Bash, jq, OpenSSL and GNU tar/coreutils. The tests use synthetic archives and stubbed GitHub and npm commands; they do not contact npm or stage a package.
 
 ## Verify the candidate
 
@@ -28,13 +30,23 @@ Compare the source SHA, archive SHA-256, npm SHA-512 integrity, byte count, file
 
 ## Release approval
 
-Before accepting a candidate, review the changed behavior, applicable acceptance tests, exact source, package contents and security. Record verified runtime versions and limitations. Confirm ownership and contributor rights, license and notices, registry scope access and version availability. Obtain explicit maintainer approval for the source commit, successful CI run and verified archive digest before publishing. CI never publishes, tags or signs a release.
+Before accepting a candidate, review the changed behavior, applicable acceptance tests, exact source, package contents and security. Record verified runtime versions and limitations. Confirm ownership and contributor rights, license and notices, registry scope access and version availability. Run the read-only Release candidate audit workflow and review the registry version check and locked dependency audit. Confirm the version is not already staged or published using the authenticated npm account. Obtain explicit maintainer approval for the current main commit, successful main quality run and verified archive digest. CI does not directly publish, tag or sign a release.
 
 Applications are responsible for testing admission, authorization, grade invariance, deletion, delivery and stale-generation rejection in their own integrations.
 
-## Publish and verify
+## Stage with trusted publishing
 
-Publish the approved tarball through an authenticated npm account with public access and scripts disabled. If npm stages the package, inspect the staged version and approve it with the required authentication. Do not rebuild or republish while approval is pending. After publication, compare `npm view @0xbuff/retention@<version> dist.integrity` with the candidate evidence, then install the exact version in a temporary consumer outside the checkout and import the root API. Keep the verified source commit, artifact digest and registry integrity in the release record. Tag the source of the published artifact, not a subsequent documentation-only commit.
+The Stage npm package workflow runs manually on main. It uses the protected `npm-stage` environment and GitHub Actions OIDC. It verifies the successful main quality run, downloads the exact Ubuntu archive, checks the evidence, browser result, package metadata and archive digest, then rechecks main and the digest immediately before staging. It does not build or directly publish.
+
+1. Configure the GitHub environment `npm-stage` for main only, require reviewers and disable administrator bypass. Prevent self-review when a separate reviewer is available.
+2. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for `0xbuffdev/retention`, workflow `release.yml`, environment `npm-stage`. Allow staging only; disable direct publishing and dist-tag management. Do not store an npm token in CI.
+3. Set environment variables `RETENTION_STAGE_COMMIT`, `RETENTION_STAGE_RUN_ID` and `RETENTION_STAGE_SHA256` to the approved main commit, quality run ID and archive SHA-256. Both CI archives must match. If an attempt lacks either archive after a partial rerun, rerun all quality jobs before approving.
+4. Dispatch the workflow with the approved run ID and approve the environment deployment. Inspect the staged version and compare its tarball digest to the approved archive.
+5. With explicit publication approval, approve the staged version through npm using the required interactive authentication. Clear the approval variables when finished.
+
+## Verify publication
+
+Download the public registry tarball and compare its SHA-256 with the approved archive. Check the registry version, dist-tag, integrity, signatures and available build provenance. Install the exact version with scripts disabled in a temporary ESM project outside the checkout and import the root API. Run the quick start against the installed package. Record the verified source commit, artifact digest, registry integrity and consumer results. Create the authorized tag and GitHub release for that source commit, not a later documentation change.
 
 ## Correct a published release
 

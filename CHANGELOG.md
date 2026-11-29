@@ -4,6 +4,19 @@ Notable changes to Retention are recorded here. The format follows [Keep a Chang
 
 ## [Unreleased]
 
+## [0.0.2] - 2026-11-29
+
+### Changed
+
+- Updated public documentation, installation guidance, event reference and architecture diagrams.
+- Made packed-package verification use the version in the package manifest.
+- Added protected, stage-only npm trusted publishing with exact CI artifact checks and synthetic preflight tests.
+- Added a read-only release audit for registry version availability and locked development dependencies.
+
+### Fixed
+
+- Retry temporary browser profile removal on transient filesystem errors during package verification.
+
 ## [0.0.1] - 2026-11-29
 
 ### Added

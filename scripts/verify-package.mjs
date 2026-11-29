@@ -45,7 +45,7 @@ function run(args, cwd) {
 const manifest = JSON.parse(await readFile(path.join(root, "package.json"), "utf8"));
 assert.equal(manifest.name, "@0xbuff/retention");
 assert.equal(manifest.private, false);
-assert.equal(manifest.version, "0.0.1");
+assert.match(manifest.version, /^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/);
 assert.equal(manifest.license, "Apache-2.0");
 assert.equal(manifest.type, "module");
 assert.deepEqual(manifest.publishConfig, {
@@ -393,5 +393,5 @@ try {
     );
   }
 } finally {
-  await rm(workspace, { recursive: true, force: true });
+  await rm(workspace, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
 }

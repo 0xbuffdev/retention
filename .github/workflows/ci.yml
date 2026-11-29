@@ -41,6 +41,9 @@ jobs:
           browser="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
           test -n "$browser"
           echo "RETENTION_BROWSER=$browser" >> "$GITHUB_ENV"
+      - name: Test release preflight with synthetic inputs
+        if: matrix.os == 'ubuntu-latest'
+        run: pnpm check:release-preflight
       - run: pnpm check
         env:
           RETENTION_CANDIDATE_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
