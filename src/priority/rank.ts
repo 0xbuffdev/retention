@@ -7,6 +7,7 @@ import {
   validateRankingReview,
   validateRelations,
 } from "../validation/priority";
+import { StringBudget } from "../validation/string-budget";
 import { dueRecommendation } from "./features";
 import { relatedDueCounts } from "./relations";
 
@@ -22,7 +23,8 @@ export function scheduleDue(
   if (!policy.ok) {
     return policy;
   }
-  const review = validateRankingReview(policy.value, scopeId, inputReview, nowMs);
+  const budget = new StringBudget();
+  const review = validateRankingReview(policy.value, scopeId, inputReview, nowMs, budget);
   if (!review.ok) {
     return review;
   }
@@ -37,7 +39,7 @@ export function scheduleDue(
       .filter((concept) => concept.dueAtMs !== null && concept.dueAtMs <= clock)
       .map((concept) => concept.conceptId),
   );
-  const edges = validateRelations(relations, concepts);
+  const edges = validateRelations(relations, concepts, budget);
   if (!edges.ok) {
     return edges;
   }

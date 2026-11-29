@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { ConceptRelation, PracticeObservation, Result } from "../../src/index";
+import type { ConceptProjection, ConceptRelation, PracticeObservation, Result } from "../../src/index";
 import { rebuildReview, scheduleDue } from "../../src/index";
 import { elapsedPolicy } from "../fixtures/policy";
 
@@ -197,6 +197,121 @@ describe("due ranking", () => {
       toConceptId: "b",
     };
     expect(scheduleDue(input, scope, review, now, [relation]).ok).toBe(false);
+  });
+
+  it("rejects contradictory support and probe recommendations in actual replay results", () => {
+    const input = policy();
+    const review = value(rebuildReview(input, scope, history(), now));
+    const invalid = { ok: false, errors: [{ code: "INVALID_EVENT", field: "concepts" }] };
+    function altered(id: string, fields: Partial<ConceptProjection>) {
+      return {
+        ...review,
+        concepts: review.concepts.map((concept) =>
+          concept.conceptId === id ? { ...concept, ...fields } : concept,
+        ),
+      };
+    }
+    expect(
+      scheduleDue(input, scope, altered("C", { needsSupport: false, recommendationKind: "ordinary" }), now),
+    ).toEqual(invalid);
+    expect(
+      scheduleDue(input, scope, altered("A", { needsSupport: true, recommendationKind: "support" }), now),
+    ).toEqual(invalid);
+    expect(scheduleDue(input, scope, altered("A", { recommendationKind: "transfer" }), now)).toEqual(
+      invalid,
+    );
+    expect(
+      scheduleDue(input, scope, altered("A", { recommendationKind: "delayed_retrieval" }), now),
+    ).toEqual(invalid);
+  });
+
+  it.each(["support", "keep", "restart"] as const)(
+    "validates final-stage and maintenance recommendations under %s",
+    (action) => {
+      const input = policy();
+      input.scheduling.intervalsDays = [1];
+      input.scheduling.longProbeAction = action;
+      input.scheduling.supportAfterMisses = 3;
+      const clock = 100 * day;
+      for (const maintained of [false, true]) {
+        const passes = maintained ? [practice(0, "A", 0), practice(1, "A", day)] : [practice(0, "A", 0)];
+        const before = value(rebuildReview(input, scope, passes, clock));
+        const kind = maintained ? "transfer" : "delayed_retrieval";
+        expect(value(scheduleDue(input, scope, before, clock))[0]?.recommendationKind).toBe(kind);
+        expect(
+          scheduleDue(
+            input,
+            scope,
+            { ...before, concepts: before.concepts.map((concept) => ({ ...concept, recommendationKind: "ordinary" })) },
+            clock,
+          ).ok,
+        ).toBe(false);
+        const failed = value(
+          rebuildReview(input, scope, [...passes, practice(2, "A", 2 * day, "fail")], clock),
+        );
+        const ranked = value(scheduleDue(input, scope, failed, clock));
+        expect(ranked[0]?.features.support).toBe(action === "support" ? 1 : 0);
+        expect(ranked[0]?.recommendationKind).toBe(
+          action === "support" ? "support" : action === "restart" ? "ordinary" : kind,
+        );
+        const tampered = {
+          ...failed,
+          concepts: failed.concepts.map((concept) => ({
+            ...concept,
+            needsSupport: action !== "support",
+            recommendationKind: action === "support" ? kind : "support",
+          })),
+        };
+        expect(scheduleDue(input, scope, tampered, clock).ok).toBe(false);
+        const reset = value(
+          rebuildReview(
+            input,
+            scope,
+            [...passes, practice(2, "A", 2 * day, "fail"), practice(3, "A", 3 * day)],
+            clock,
+          ),
+        );
+        expect(value(scheduleDue(input, scope, reset, clock)).every((item) => item.features.support === 0)).toBe(true);
+      }
+    },
+  );
+
+  it("enforces one aggregate string budget across a real review and duplicate raw relations", () => {
+    const input = policy();
+    const ids = Array.from({ length: 1000 }, (_, index) => `c-${index}`.padEnd(128, "x"));
+    const events = Array.from({ length: 10_000 }, (_, index) => ({
+      ...practice(index, ids[index % ids.length] as string, 0),
+      eventId: `event-${index}`.padEnd(128, "x"),
+    }));
+    const review = value(rebuildReview(input, scope, events, now));
+    const relation = edge("confusable", ids[0] as string, ids[1] as string);
+
+    // Independent count of ordinary JSON string values; derived identity encodings
+    // are separately bounded. Each raw relation contributes 266 code units.
+    function stringUnits(input: unknown): number {
+      if (typeof input === "string") {
+        return input.length;
+      }
+      if (input !== null && typeof input === "object") {
+        return Object.values(input).reduce((total: number, item) => total + stringUnits(item), 0);
+      }
+      return 0;
+    }
+    const ordinaryReview = {
+      ...review,
+      identity: { ...review.identity, policyIdentity: "", watermark: "" },
+    };
+    const remaining = 4_000_000 - stringUnits(input) - scope.length - stringUnits(ordinaryReview);
+    const maximum = Math.floor(remaining / stringUnits(relation));
+    expect(maximum).toBeGreaterThan(0);
+    expect(maximum).toBeLessThan(10_000);
+    const within = Array.from({ length: maximum }, () => relation);
+    expect(value(scheduleDue(input, scope, review, now, within, 0))).toEqual([]);
+    expect(scheduleDue(input, scope, review, now, [...within, relation], 0)).toEqual({
+      ok: false,
+      errors: [{ code: "RESOURCE_LIMIT_EXCEEDED", field: "relations", limit: 4_000_000 }],
+    });
+    expect(scheduleDue(input, scope, review, now, Array.from({ length: 10_000 }, () => relation)).ok).toBe(false);
   });
 
   it("caps elapsed days safely for opposite-end instants and bounds score", () => {

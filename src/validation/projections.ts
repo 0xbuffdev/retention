@@ -10,6 +10,7 @@ import type { Result } from "../contracts/results";
 import { failure, success } from "../errors";
 import { isInstant, MAX_INSTANT_MS } from "../time/elapsed";
 import { array, arrayLength, identifier, integer, LIMITS, record } from "./limits";
+import type { StringBudget } from "./string-budget";
 
 const maxReasons = LIMITS.distinctEvents * 5;
 // Derived canonical strings are not individual input labels. Allow worst-case JSON escaping,
@@ -101,7 +102,11 @@ function reasonBound(code: unknown): number | null | undefined {
   }
 }
 
-function readReasons(input: unknown, remaining: number): Result<readonly ReviewReason[]> {
+function readReasons(
+  input: unknown,
+  remaining: number,
+  budget?: StringBudget,
+): Result<readonly ReviewReason[]> {
   const length = arrayLength(input);
   if (length !== null && length > remaining) {
     return failure("RESOURCE_LIMIT_EXCEEDED", "reasons", maxReasons);
@@ -121,6 +126,9 @@ function readReasons(input: unknown, remaining: number): Result<readonly ReviewR
       return invalid("code");
     }
     const code = fields.code as ReasonCode;
+    if (budget && !budget.consume(code)) {
+      return failure("RESOURCE_LIMIT_EXCEEDED", "review", LIMITS.aggregateStringLength);
+    }
     if (bound === null) {
       if (Object.hasOwn(fields, "value")) {
         return invalid("value");
@@ -139,6 +147,7 @@ function readReasons(input: unknown, remaining: number): Result<readonly ReviewR
 function readIds(
   input: unknown,
   field: "appliedEventIds" | "controlEventIds",
+  budget?: StringBudget,
 ): Result<readonly string[]> {
   const length = arrayLength(input);
   if (length !== null && length > LIMITS.distinctEvents) {
@@ -152,6 +161,9 @@ function readIds(
   for (const entry of entries) {
     if (!identifier(entry) || ids.has(entry)) {
       return invalid(field);
+    }
+    if (budget && !budget.consume(entry)) {
+      return failure("RESOURCE_LIMIT_EXCEEDED", "review", LIMITS.aggregateStringLength);
     }
     ids.add(entry);
   }
@@ -170,6 +182,7 @@ function readCandidate(
   input: unknown,
   evaluatedAtMs: number,
   remaining: number,
+  budget?: StringBudget,
 ): Result<CandidateProjection> {
   const fields = record(input, [
     "readiness",
@@ -230,7 +243,10 @@ function readCandidate(
   ) {
     return invalid("candidate");
   }
-  const reasons = readReasons(fields.reasons, remaining);
+  if (budget && !budget.consume(readiness)) {
+    return failure("RESOURCE_LIMIT_EXCEEDED", "review", LIMITS.aggregateStringLength);
+  }
+  const reasons = readReasons(fields.reasons, remaining, budget);
   if (!reasons.ok) {
     return reasons;
   }
@@ -251,6 +267,7 @@ function readConcept(
   input: unknown,
   evaluatedAtMs: number,
   remaining: number,
+  budget?: StringBudget,
 ): Result<ConceptProjection> {
   const fields = record(
     input,
@@ -335,7 +352,10 @@ function readConcept(
   ) {
     return invalid("concepts");
   }
-  const reasons = readReasons(fields.reasons, remaining);
+  if (budget && !budget.consume(conceptId, scheduleState, recommendationKind, readiness)) {
+    return failure("RESOURCE_LIMIT_EXCEEDED", "review", LIMITS.aggregateStringLength);
+  }
+  const reasons = readReasons(fields.reasons, remaining, budget);
   if (!reasons.ok) {
     return reasons;
   }
@@ -359,6 +379,7 @@ function readConcept(
     fields.candidate,
     evaluatedAtMs,
     remaining - reasons.value.length,
+    budget,
   );
   return candidate.ok ? success(Object.freeze({ ...base, candidate: candidate.value })) : candidate;
 }
@@ -367,6 +388,7 @@ function readConcept(
 export function validateReviewResult(
   input: unknown,
   allowUnorderedConcepts = false,
+  budget?: StringBudget,
 ): Result<ReviewResult> {
   const fields = record(input, [
     "identity",
@@ -382,11 +404,14 @@ export function validateReviewResult(
   if (!identity.ok) {
     return identity;
   }
-  const applied = readIds(fields.appliedEventIds, "appliedEventIds");
+  if (budget && !budget.consume(identity.value.algorithmVersion, identity.value.scopeId)) {
+    return failure("RESOURCE_LIMIT_EXCEEDED", "review", LIMITS.aggregateStringLength);
+  }
+  const applied = readIds(fields.appliedEventIds, "appliedEventIds", budget);
   if (!applied.ok) {
     return applied;
   }
-  const controls = readIds(fields.controlEventIds, "controlEventIds");
+  const controls = readIds(fields.controlEventIds, "controlEventIds", budget);
   if (!controls.ok) {
     return controls;
   }
@@ -402,7 +427,7 @@ export function validateReviewResult(
   if (!entries) {
     return invalid("concepts");
   }
-  const lifecycle = readReasons(fields.lifecycleReasons, maxReasons);
+  const lifecycle = readReasons(fields.lifecycleReasons, maxReasons, budget);
   if (!lifecycle.ok) {
     return lifecycle;
   }
@@ -411,7 +436,7 @@ export function validateReviewResult(
   let previousId: string | null = null;
   const seen = new Set<string>();
   for (const entry of entries) {
-    const result = readConcept(entry, identity.value.evaluatedAtMs, remaining);
+    const result = readConcept(entry, identity.value.evaluatedAtMs, remaining, budget);
     if (!result.ok) {
       return result;
     }
