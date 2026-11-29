@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { execFile, spawnSync } from "node:child_process";
+import { execFile, spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { copyFile, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -137,7 +137,7 @@ async function verifyBrowser(browser, consumerDir, installed) {
       "/run.js",
       [
         "text/javascript",
-        'import "/consumer.js"; import "/quick-start.js"; document.body.dataset.result = "passed";',
+        'import "/consumer.js"; import "/quick-start.js"; await fetch("/passed", { method: "POST" });',
       ],
     ],
     ["/retention.js", ["text/javascript", await readFile(path.join(installed, "dist/index.js"))]],
@@ -150,7 +150,18 @@ async function verifyBrowser(browser, consumerDir, installed) {
       ["text/javascript", await readFile(path.join(consumerDir, "compiled/quick-start.js"))],
     ],
   ]);
+  let report;
+  const passed = new Promise((resolve) => {
+    report = resolve;
+  });
+  const requests = [];
   const server = createServer((request, response) => {
+    requests.push(request.url);
+    if (request.method === "POST" && request.url === "/passed") {
+      response.writeHead(204).end();
+      report();
+      return;
+    }
     const resource = files.get(request.url);
     if (request.method !== "GET" || !resource) {
       response.writeHead(404).end();
@@ -159,7 +170,7 @@ async function verifyBrowser(browser, consumerDir, installed) {
     response.writeHead(200, {
       "Content-Type": resource[0],
       "Content-Security-Policy":
-        "default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'none'",
+        "default-src 'none'; script-src 'self' 'unsafe-inline'; connect-src 'self'",
       "X-Content-Type-Options": "nosniff",
     });
     response.end(resource[1]);
@@ -172,24 +183,46 @@ async function verifyBrowser(browser, consumerDir, installed) {
     const { stdout: version } = await execute(browser, ["--version"], { timeout: 10_000 });
     const address = server.address();
     assert.ok(address && typeof address !== "string");
-    const { stdout } = await execute(
+    const child = spawn(
       browser,
       [
-        "--headless",
+        "--headless=new",
         "--disable-gpu",
         "--disable-background-networking",
         "--no-first-run",
         "--no-default-browser-check",
         "--no-proxy-server",
-        "--host-resolver-rules=MAP * ~NOTFOUND",
+        "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1",
         `--user-data-dir=${path.join(consumerDir, "browser-profile")}`,
-        "--dump-dom",
-        "--virtual-time-budget=10000",
         `http://127.0.0.1:${address.port}/`,
       ],
-      { timeout: 60_000, maxBuffer: 4 * 1024 * 1024 },
+      { stdio: ["ignore", "ignore", "pipe"] },
     );
-    assert.match(stdout, /<body data-result="passed">/, "Browser module checks failed");
+    let diagnostics = "";
+    child.stderr.on("data", (chunk) => {
+      diagnostics = (diagnostics + chunk.toString()).slice(-8192);
+    });
+    let timer;
+    const failed = new Promise((_, reject) => {
+      child.once("error", reject);
+      child.once("exit", (code) => {
+        reject(new Error(`Browser exited (${code}): ${diagnostics}`));
+      });
+      timer = setTimeout(() => {
+        reject(new Error(`Browser did not report success: ${requests.join(", ")}\n${diagnostics}`));
+      }, 60_000);
+    });
+    try {
+      await Promise.race([passed, failed]);
+    } finally {
+      clearTimeout(timer);
+      if (child.exitCode === null && child.signalCode === null) {
+        const exited = new Promise((resolve) => child.once("exit", resolve));
+        if (child.kill()) {
+          await exited;
+        }
+      }
+    }
     console.log(`Packed browser consumer passed: ${version.trim()}`);
     return version.trim();
   } finally {

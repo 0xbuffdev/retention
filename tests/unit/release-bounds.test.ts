@@ -72,11 +72,14 @@ describe("release conformance: aggregate ordinary string limits", () => {
     expect(rebuildReview(policy, scope, [...events, event], 0)).toEqual(exceeded);
     expect(evaluateReadiness(policy, scope, event.conceptId, events, 0)).toEqual(exceeded);
     const previous = value(rebuildReview(policy, scope, [event], 0));
-    expect(
-      advanceReview(policy, scope, previous.identity, [event], events.slice(1), 0),
-    ).toEqual(exceeded);
+    expect(advanceReview(policy, scope, previous.identity, [event], events.slice(1), 0)).toEqual(
+      exceeded,
+    );
     const within = eventsWithUnits(
-      maximum - scope.length - units(policy) - previous.identity.algorithmVersion.length -
+      maximum -
+        scope.length -
+        units(policy) -
+        previous.identity.algorithmVersion.length -
         previous.identity.scopeId.length,
     );
     const advanced = value(
