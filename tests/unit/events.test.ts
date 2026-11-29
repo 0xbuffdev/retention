@@ -130,7 +130,9 @@ describe("validateEvents", () => {
   });
 
   it("canonicalizes key order, including nested replacement fields", () => {
-    const reversed = Object.fromEntries(Object.entries(correction).reverse());
+    const reversed: Record<string, unknown> = Object.fromEntries(
+      Object.entries(correction).reverse(),
+    );
     reversed.replacement = Object.fromEntries(Object.entries(evidence).reverse());
     expect(validateEvents("scope", [correction, reversed, practice])).toEqual({
       ok: true,
