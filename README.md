@@ -39,54 +39,23 @@ Given the same validated history, policy, algorithm revision and clock, Retentio
 The application records practice, supplies a policy and calls Retention with an explicit clock. Retention reconciles the history and calculates review projections. The application decides how to present and store the results.
 
 ```mermaid
-flowchart TD
-    subgraph Host["Consumer application"]
-        P["Practice observations"]
-        E["Admitted evidence (optional)"]
-        H["Event history and lifecycle controls"]
-        T["Review policy and clock"]
-        V["Review interface and storage"]
-        P --> H
-        E --> H
-    end
-
-    subgraph Core["Retention"]
-        R["Validate and reconcile"]
-        S["Calculate practice schedule"]
-        C["Calculate eligible-only readiness (optional)"]
-        Q["Rank due concepts"]
-        R --> S
-        R -->|Admitted evidence only| C
-        S --> Q
-    end
-
-    H --> R
-    T --> R
-    T --> S
-    T --> C
-    T --> Q
-    Q --> V
-    C --> V
+flowchart LR
+    H["History, policy, clock"] --> R["Reconcile"]
+    R --> S["Schedule and rank"]
+    R --> C["Optional readiness"]
+    S --> A["Application"]
+    C --> A
 ```
 
 ### Replay
 
-Review histories can arrive out of order. An application may also need to correct a previous result or remove a learner's data. Retention uses stable event identities and a durable sequence to reconstruct the active observations before calculating a schedule.
+Review histories can arrive out of order. An application may also need to correct a previous result or remove a learner's data. Retention validates the scope, schema and limits, then uses stable event identities and a durable sequence to reconcile corrections, revocations and deletions. It orders surviving observations and excludes future observations before rebuilding the practice and optional candidate projections. Invalid inputs return typed errors.
 
 ```mermaid
-flowchart TD
-    A["Complete scoped event history"] --> B["Validate schema, scope and limits"]
-    B --> C{"Valid input?"}
-    C -->|No| X["Typed error"]
-    C -->|Yes| D["Deduplicate and check event identities"]
-    D --> E["Resolve corrections and revocations"]
-    E --> F["Apply deletion controls"]
-    F --> G["Order surviving observations"]
-    G --> H["Exclude future-effective observations"]
-    H --> I["Rebuild practice projection"]
-    H --> J["Rebuild candidate projection if configured"]
-    D -. Integrity failure .-> X
-    E -. Integrity failure .-> X
+flowchart LR
+    H["Scoped history"] --> V["Validate and deduplicate"]
+    V --> C["Apply lifecycle controls"]
+    C --> R["Replay active observations"]
 ```
 
 Identical duplicate events have no effect. Conflicting identities and invalid correction chains produce typed failures. A correction replaces the original observation and contributes no extra success. Deletion controls suppress affected history during replay; the application remains responsible for physical erasure and preventing obsolete histories from returning.
@@ -95,16 +64,14 @@ Full replay is the reference calculation. The planned advance operation verifies
 
 ### Readiness and evidence
 
-Practice observations can influence due dates and support recommendations. Applications that track independently assessed work can also supply admitted evidence under a separate eligibility policy.
+Practice observations and admitted evidence can influence due dates and support recommendations. Only host-admitted evidence enters the separate advisory readiness calculation under an eligibility policy.
 
 ```mermaid
 flowchart LR
-    P["Ungraded practice"] --> S["Practice schedule"]
-    A["Host-admitted credited observations"] --> S
-    A --> C["Eligible-only calculation"]
+    P["Practice"] --> S["Review schedule"]
+    E["Admitted evidence"] --> S
+    E --> C["Eligible-only readiness"]
     K["Eligibility policy"] --> C
-    S --> D["Due dates and support"]
-    C --> R["Advisory candidate readiness"]
 ```
 
 An eligibility policy might require three fresh successes in at least two sessions over a minimum span of 24 hours. Only qualifying admitted observations start and extend that streak. A local study tool can omit this policy entirely.
