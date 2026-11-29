@@ -20,11 +20,12 @@ for (const name of expected) {
 const runtime = await import(pathToFileURL(resolve(entry.import)).href);
 if (
   Object.keys(runtime).sort().join() !==
-    "advanceReview,evaluateReadiness,explainReview,rebuildReview,validateEvents,validatePolicy" ||
+    "advanceReview,evaluateReadiness,explainReview,rebuildReview,scheduleDue,validateEvents,validatePolicy" ||
   typeof runtime.advanceReview !== "function" ||
   typeof runtime.evaluateReadiness !== "function" ||
   typeof runtime.explainReview !== "function" ||
   typeof runtime.rebuildReview !== "function" ||
+  typeof runtime.scheduleDue !== "function" ||
   typeof runtime.validateEvents !== "function" ||
   typeof runtime.validatePolicy !== "function"
 ) {
@@ -107,5 +108,13 @@ if (!candidate.ok || candidate.value?.readiness !== "unknown") {
 }
 if (!runtime.explainReview(replay.value).ok) {
   throw new Error("Built explanation failed.");
+}
+const dueReview = runtime.rebuildReview(result.value, "smoke", events.value, 259_200_000);
+if (!dueReview.ok) {
+  throw new Error("Built due replay failed.");
+}
+const due = runtime.scheduleDue(result.value, "smoke", dueReview.value, 259_200_000);
+if (!due.ok || due.value[0]?.conceptId !== "concept-1" || due.value[0]?.score !== 0) {
+  throw new Error("Built ranking failed.");
 }
 console.log("Distribution exports and ESM import verified.");

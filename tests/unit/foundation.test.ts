@@ -8,6 +8,7 @@ describe("public entry point", () => {
       "evaluateReadiness",
       "explainReview",
       "rebuildReview",
+      "scheduleDue",
       "validateEvents",
       "validatePolicy",
     ]);
