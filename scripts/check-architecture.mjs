@@ -9,6 +9,36 @@ const files = readdirSync(root, { recursive: true })
   .sort();
 const manifest = JSON.parse(readFileSync("package.json", "utf8"));
 const errors = [];
+// A deliberately conservative guard on ambient capabilities. It supplements, not replaces,
+// code review and behavioral tests.
+const forbidden = new Set([
+  "Date",
+  "Intl",
+  "performance",
+  "crypto",
+  "process",
+  "globalThis",
+  "window",
+  "document",
+  "navigator",
+  "fetch",
+  "XMLHttpRequest",
+  "WebSocket",
+  "EventSource",
+  "localStorage",
+  "sessionStorage",
+  "indexedDB",
+  "setTimeout",
+  "setInterval",
+  "queueMicrotask",
+  "eval",
+  "Function",
+  "random",
+  "localeCompare",
+  "toLocaleString",
+  "toLocaleDateString",
+  "toLocaleTimeString",
+]);
 const graph = new Map();
 const layer = (file) => relative(root, file).split(sep)[0];
 const allowed = {
@@ -88,6 +118,16 @@ for (const file of files) {
   }
 
   function visit(node) {
+    if (ts.isIdentifier(node) && forbidden.has(node.text)) {
+      errors.push(`Forbidden ambient capability: ${name} -> ${node.text}`);
+    }
+    if (
+      ts.isElementAccessExpression(node) &&
+      ts.isStringLiteralLike(node.argumentExpression) &&
+      forbidden.has(node.argumentExpression.text)
+    ) {
+      errors.push(`Forbidden ambient capability: ${name} -> ${node.argumentExpression.text}`);
+    }
     if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) {
       if (node.moduleSpecifier) {
         addImport(node.moduleSpecifier);
